@@ -29,7 +29,11 @@ return function(H)
   ok(not languages_loaded(), 'sourcing plugin/ loads no language table')
   ok(not require('color_my_ascii.config').is_ready(), 'and does not build the config store')
   ok(vim.fn.exists(':ColorMyAscii') == 2, 'the command exists')
-  eq(#vim.api.nvim_get_autocmds({ group = 'ColorMyAscii', event = 'FileType' }) >= 1, true, 'the markdown FileType autocmd exists')
+  eq(
+    #vim.api.nvim_get_autocmds({ group = 'ColorMyAscii', event = 'FileType' }) >= 1,
+    true,
+    'the markdown FileType autocmd exists'
+  )
 
   -- peek() answers from DEFAULTS without building the store
   eq(require('color_my_ascii.config').peek().debug_enabled, false, 'peek() reads the defaults')
