@@ -17,7 +17,28 @@
 --- `:Fence` subcommand — so right-click never offers a fence action with
 --- nothing under the cursor to apply it to. Opt-out via `config.menu.enable`.
 
+local nerd = require('lib.nvim.ui.nerd_font')
+
 local M = {}
+
+---@internal
+--- One glyph per entry, drawn in the renderer's icon column (`opts.icon`), never
+--- in the label: a label that starts with spaces or a glyph indents its row past
+--- every other one. ASCII fallback without a declared Nerd Font.
+---@type table<string, string>
+local ICON = {
+  toggle = nerd.glyph('F0208', 'v'), -- eye
+  scheme = nerd.glyph('F03D8', 'c'), -- palette
+  hover = nerd.glyph('F02FC', 'i'), -- information-outline
+  yank = nerd.glyph('F018F', 'y'), -- content-copy
+  open = nerd.glyph('F03CC', 'o'), -- open-in-new
+  run = nerd.glyph('F040A', '>'), -- play
+  format = nerd.glyph('F0068', 'f'), -- auto-fix
+  align = nerd.glyph('F0262', '|'), -- format-align-left
+  unwrap = nerd.glyph('F0156', 'x'), -- close
+  wrap = nerd.glyph('F0169', '{'), -- code-braces
+  fly_out = nerd.glyph('F03D8', 'a'), -- palette
+}
 
 --- Lazily resolve the optional nvzone/menu helper module. This integration is
 --- a soft dependency (see module header): `ui.contextmenu` is only required
@@ -75,41 +96,41 @@ function M.items(bufnr)
 
   contextmenu.group(
     out,
-    contextmenu.entry(true, '  Toggle ASCII highlighting', function()
+    contextmenu.entry(true, 'Toggle ASCII highlighting', function()
       vim.cmd('ColorMyAscii toggle')
-    end),
-    contextmenu.entry(true, '  Switch color scheme', function()
+    end, nil, { icon = ICON.toggle }),
+    contextmenu.entry(true, 'Switch color scheme', function()
       vim.cmd('ColorMyAscii schemes pick')
-    end),
-    contextmenu.entry(true, '  Highlight info for character under cursor', function()
+    end, nil, { icon = ICON.scheme }),
+    contextmenu.entry(true, 'Highlight info for character under cursor', function()
       vim.cmd('ColorMyAscii hover')
-    end)
+    end, nil, { icon = ICON.hover })
   )
 
   contextmenu.group(
     out,
-    contextmenu.entry(in_fence, '  Yank fence content', function()
+    contextmenu.entry(in_fence, 'Yank fence content', function()
       vim.cmd('Fence yank')
-    end),
-    contextmenu.entry(in_fence, '  Open fence in split', function()
+    end, nil, { icon = ICON.yank }),
+    contextmenu.entry(in_fence, 'Open fence in split', function()
       vim.cmd('Fence open')
-    end),
-    contextmenu.entry(in_fence, '  Run fence content', function()
+    end, nil, { icon = ICON.open }),
+    contextmenu.entry(in_fence, 'Run fence content', function()
       vim.cmd('Fence run')
-    end)
+    end, nil, { icon = ICON.run })
   )
 
   contextmenu.group(
     out,
-    contextmenu.entry(in_fence, '  Format fence', function()
+    contextmenu.entry(in_fence, 'Format fence', function()
       vim.cmd('Fence format')
-    end),
-    contextmenu.entry(in_fence, '  Straighten box-drawing edges (align)', function()
+    end, nil, { icon = ICON.format }),
+    contextmenu.entry(in_fence, 'Straighten box-drawing edges (align)', function()
       vim.cmd('Fence align')
-    end),
-    contextmenu.entry(in_fence, '  Unwrap fence under cursor', function()
+    end, nil, { icon = ICON.align }),
+    contextmenu.entry(in_fence, 'Unwrap fence under cursor', function()
       vim.cmd('Fence unwrap')
-    end)
+    end, nil, { icon = ICON.unwrap })
   )
 
   -- Unlike the group above, `wrap` *creates* a fence around the current
@@ -117,9 +138,9 @@ function M.items(bufnr)
   -- gated on `in_fence` (see commands/fence/wrap.lua's M.wrap).
   contextmenu.group(
     out,
-    contextmenu.entry(true, '  Wrap line in a fence', function()
+    contextmenu.entry(true, 'Wrap line in a fence', function()
       vim.cmd('Fence wrap')
-    end)
+    end, nil, { icon = ICON.wrap })
   )
 
   return out
@@ -128,7 +149,7 @@ end
 --- Convenience: the color_my_ascii.nvim entries wrapped as a single nested
 --- submenu entry, for hosts that prefer a "Color My ASCII ▸" fly-out
 --- instead of inline entries. Returns nil when there is nothing to show.
----@param label? string submenu label (default "  Color My ASCII")
+---@param label? string submenu label (default "Color My ASCII")
 ---@param bufnr? integer
 ---@return Ui.ContextMenu.Item|nil
 function M.submenu(label, bufnr)
@@ -136,7 +157,7 @@ function M.submenu(label, bufnr)
   if not contextmenu then
     return nil
   end
-  return contextmenu.submenu(label or '  Color My ASCII', M.items(bufnr))
+  return contextmenu.submenu(label or 'Color My ASCII', M.items(bufnr), { icon = ICON.fly_out })
 end
 
 return M

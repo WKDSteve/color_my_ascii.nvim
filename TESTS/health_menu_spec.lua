@@ -186,11 +186,13 @@ return function(H)
         end
         out[#out + 1] = { separator = true }
       end,
-      entry = function(enabled, label, action)
-        return { enabled = enabled, label = label, action = action }
+      -- Same arguments as lib.nvim's `contextmenu.entry`/`submenu`, so `rtxt`
+      -- and `opts.icon` reach the assertions below instead of being dropped.
+      entry = function(enabled, label, action, rtxt, opts)
+        return { enabled = enabled, label = label, action = action, rtxt = rtxt, icon = (opts or {}).icon }
       end,
-      submenu = function(label, items)
-        return { label = label, items = items }
+      submenu = function(label, items, opts)
+        return { label = label, items = items, icon = (opts or {}).icon }
       end,
     }
   end
@@ -225,16 +227,28 @@ return function(H)
     eq(menu.enabled(), false, 'menu.enable = false -> enabled() false')
     config.setup({})
 
+    -- Icons live in the renderer's icon column (`opts.icon`); a label padded
+    -- with spaces where a glyph was meant indents its row past all others.
+    for _, item in ipairs(items) do
+      if item.label then
+        ok(not item.label:match('^%s'), ('label %q does not start with whitespace'):format(item.label))
+        ok(
+          type(item.icon) == 'string' and item.icon ~= '',
+          ('entry %q carries an icon in opts.icon'):format(item.label)
+        )
+      end
+    end
+
     local by_label = {}
     for _, item in ipairs(items) do
       if item.label then
         by_label[item.label] = item
       end
     end
-    ok(by_label['  Toggle ASCII highlighting'] ~= nil, 'the toggle entry is there')
-    eq(by_label['  Toggle ASCII highlighting'].enabled, true, 'always enabled')
-    eq(by_label['  Yank fence content'].enabled, true, 'the fence actions are enabled inside a block')
-    eq(by_label['  Wrap line in a fence'].enabled, true, 'and so is wrap')
+    ok(by_label['Toggle ASCII highlighting'] ~= nil, 'the toggle entry is there')
+    eq(by_label['Toggle ASCII highlighting'].enabled, true, 'always enabled')
+    eq(by_label['Yank fence content'].enabled, true, 'the fence actions are enabled inside a block')
+    eq(by_label['Wrap line in a fence'].enabled, true, 'and so is wrap')
 
     -- Cursor outside any block: the fence actions are greyed out, wrap is not
     -- (it creates a fence rather than acting on one).
@@ -246,17 +260,17 @@ return function(H)
         by_label[item.label] = item
       end
     end
-    eq(by_label['  Yank fence content'].enabled, false, 'fence actions are disabled outside a block')
-    eq(by_label['  Unwrap fence under cursor'].enabled, false, 'unwrap too')
-    eq(by_label['  Wrap line in a fence'].enabled, true, 'wrap stays enabled -- it creates a fence')
-    eq(by_label['  Switch color scheme'].enabled, true, 'and the buffer-wide entries too')
+    eq(by_label['Yank fence content'].enabled, false, 'fence actions are disabled outside a block')
+    eq(by_label['Unwrap fence under cursor'].enabled, false, 'unwrap too')
+    eq(by_label['Wrap line in a fence'].enabled, true, 'wrap stays enabled -- it creates a fence')
+    eq(by_label['Switch color scheme'].enabled, true, 'and the buffer-wide entries too')
 
     -- The actions are callable; `:Fence yank` on the current block is the one
     -- with an observable effect.
     vim.api.nvim_win_set_cursor(0, { 3, 0 })
     items = menu.items(menu_buf)
     for _, item in ipairs(items) do
-      if item.label == '  Toggle ASCII highlighting' then
+      if item.label == 'Toggle ASCII highlighting' then
         local before = require('color_my_ascii').get_state().enabled
         ok(pcall(item.action), 'a menu action really runs its command')
         eq(require('color_my_ascii').get_state().enabled, not before, 'with the effect the label promises')
@@ -266,7 +280,8 @@ return function(H)
 
     -- The submenu wrapper reuses the same list.
     local sub = menu.submenu(nil, menu_buf)
-    eq(sub.label, '  Color My ASCII', 'the submenu carries a default label')
+    eq(sub.label, 'Color My ASCII', 'the submenu carries a default label')
+    ok(type(sub.icon) == 'string' and sub.icon ~= '', 'the fly-out carries an icon in opts.icon')
     ok(#sub.items > 0, 'wrapping the same entries')
     eq(menu.submenu('Custom', menu_buf).label, 'Custom', 'and accepts a custom one')
 
