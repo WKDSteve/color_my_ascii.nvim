@@ -244,8 +244,7 @@ Full LSP inside fences (completion/hover/diagnostics) is not built.
 
 `color_my_ascii.integrations.menu` contributes entries — Toggle
 highlighting, Switch color scheme, Highlight info, and the `:Fence`
-toolkit (Yank/Open/Run/Format/Align/Unwrap/Wrap) — in the shape
-[nvzone/menu](https://github.com/nvzone/menu) expects, in markdown buffers
+toolkit (Yank/Open/Run/Format/Align/Unwrap/Wrap) — in the context-menu entry shape, in markdown buffers
 only (where `:ColorMyAscii`/`:Fence` are themselves active). The `:Fence *`
 entries beyond `wrap` are further gated on the cursor actually being inside
 a fenced block — the same check `commands.fence.util.current_block()` runs

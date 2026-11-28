@@ -2,8 +2,7 @@
 
 ## Context menu
 
-`color_my_ascii.integrations.menu` contributes context-aware entries in the shape
-[nvzone/menu](https://github.com/nvzone/menu) expects. color_my_ascii.nvim has
+`color_my_ascii.integrations.menu` contributes context-aware entries in the context-menu entry shape. color_my_ascii.nvim has
 **no** dependency on `menu` and never opens a context menu itself; a host —
 typically your own `<RightMouse>` dispatcher — composes these entries into its
 own menu:
@@ -29,4 +28,4 @@ integrations = { ui_menu = true }
 
 ## See also
 
-- [Requirements](requirements.md) — nvzone/menu is optional; the plugin runs fine without it.
+- [Requirements](requirements.md) — ui.nvim, the context-menu host, is optional; the plugin runs fine without it.

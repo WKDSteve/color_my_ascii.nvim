@@ -22,7 +22,7 @@ short version of all of it; `:help color_my_ascii` is the same ground offline.
 | [languages.md](languages.md) | The 31 built-in languages, which fence tags reach them, and how to add one without a fork |
 | [schemes.md](schemes.md) | The built-in colour schemes, how to modify one, and how to write your own |
 | [api.md](api.md) | The two public APIs: fenced-block detection, and reading the applied highlighting back out as data |
-| [integrations.md](integrations.md) | The optional context-menu integration for nvzone/menu |
+| [integrations.md](integrations.md) | The optional context-menu integration |
 
 ## Why it is the way it is
 

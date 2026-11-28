@@ -1,8 +1,8 @@
 ---@module 'color_my_ascii.integrations.menu'
----@brief Context-menu entries for nvzone/menu (soft, opt-in integration).
+---@brief Context-menu entries (soft, opt-in integration).
 ---@description
 --- color_my_ascii.nvim does not depend on a menu plugin. It *provides* a
---- list of entries in the shape nvzone/menu expects, built with
+--- list of entries in the context-menu entry shape, built with
 --- `ui.contextmenu`'s helpers, and a host — typically the user's own
 --- RightMouse dispatcher — composes them into its own menu, e.g.:
 --- >
@@ -40,7 +40,7 @@ local ICON = {
   fly_out = nerd.glyph('F03D8', 'a'), -- palette
 }
 
---- Lazily resolve the optional nvzone/menu helper module. This integration is
+--- Lazily resolve the optional `ui.contextmenu` helper module. This integration is
 --- a soft dependency (see module header): `ui.contextmenu` is only required
 --- when a caller actually asks for the entries, so a host without it
 --- installed never sees a `require` failure just from loading this module.
