@@ -50,6 +50,21 @@ return {
       expect = "require('color_my_ascii.config').get().treesitter.block_detection == false",
       note = "the user's opts are in force (block_detection = false, the default is true)",
     },
+    -- plugin roadmap testplan L4-API (task ALL/blaetter-fuer-den-plugin-roadmap-testplan-7-bloecke): another plugin
+    -- (mdview's highlighter = "nvim") reads the colours through `highlight`, with no setup() of its own before
+    {
+      expect = "type(require('color_my_ascii').highlight) == 'table'"
+        .. " and type(require('color_my_ascii').highlight.runs_for_block) == 'function'"
+        .. " and type(require('color_my_ascii').highlight.attrs_for_group) == 'function'",
+      note = 'L4-API: highlight has runs_for_block and attrs_for_group, only lazy.nvim set the plugin up',
+    },
+    {
+      expect = "(function() local cma = require('color_my_ascii'); local b = cma.fences.list_blocks(0)[1];"
+        .. ' if not b then return false end; local runs = cma.highlight.runs_for_block(0, b);'
+        .. " local t = ''; for _, r in ipairs(runs[1] or {}) do t = t .. r.text end;"
+        .. ' return #runs > 0 and t == vim.api.nvim_buf_get_lines(0, b.content_start, b.content_start + 1, false)[1] end)()',
+      note = 'L4-API: and runs_for_block answers for the block on screen, its first row byte for byte',
+    },
     {
       lua = '_G.forget(); vim.notify = function(msg) _G.notes[#_G.notes + 1] = tostring(msg) end',
       note = 'collect the notifications again: a notifier of the config took vim.notify since',
