@@ -21,11 +21,9 @@
 
 > Part of the [wkd](https://wkdsteve.github.io/wkd/) family — see this plugin's [page](https://wkdsteve.github.io/wkd/p/color_my_ascii/) on the site.
 
-Colorful highlighting for ASCII art in Markdown code blocks, with automatic
-language detection, custom highlights and predefined color schemes — a fenced
-block full of box-drawing characters is, to every other tool, one
-undifferentiated grey wall; this one reads it and gives you a small
-literate-programming toolkit over the same blocks.
+Highlighting for ASCII art in Markdown code blocks, with automatic language
+detection, custom highlights and predefined color schemes, plus a few
+literate-programming commands for the same blocks.
 
 ---
 
