@@ -90,8 +90,7 @@ row (concatenating a row's run texts reproduces it byte for byte);
 `attrs_for_group` resolves a highlight group to `#rrggbb` plus style flags,
 following `link=` chains, leaving unset attributes nil.
 
-**A block this plugin has not painted reports no groups at all** — the honest
-answer, and the consumer's cue to fall back to whatever it would otherwise have
+**A block this plugin has not painted reports no groups at all** — the consumer's cue to fall back to whatever it would otherwise have
 done. Not an edge case: `fence_language_map` covers all 31 built-in languages.
 
 First consumer: [mdview.nvim](https://github.com/WKDSteve/mdview.nvim)'s

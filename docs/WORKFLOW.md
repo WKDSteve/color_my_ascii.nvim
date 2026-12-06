@@ -157,7 +157,7 @@ a *custom* colorscheme preset (see
 yet (a manual `:hi clear` outside a real `:colorscheme` command, for
 instance) is the first thing to check, not a bug in the preset itself.
 
-## Where this plugin stays out of your way
+## Where this plugin does nothing
 
 `comment_ascii` (highlighting ASCII art inside `-- ascii ... -- /ascii`
 comment blocks in non-Markdown files) is **off by default** specifically
