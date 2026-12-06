@@ -5,7 +5,7 @@
 -- medium. This spec guards the promises that surface makes, since a consumer
 -- outside this repo cannot see them break: the runs reassemble the source line
 -- byte for byte, attributes come back as "#rrggbb" strings with link chains
--- followed, and an unpainted block answers honestly instead of inventing color.
+-- followed, and an unpainted block answers instead of inventing color.
 ---@diagnostic disable: missing-fields, param-type-mismatch, undefined-global
 
 return function(H)
@@ -57,7 +57,7 @@ return function(H)
       '```',
     })
     -- Deliberately NOT setup_buffer'd: nothing has painted this buffer, so the
-    -- honest answer is "no groups" — the consumer's cue to fall back.
+    -- accurate answer is "no groups" — the consumer's cue to fall back.
     local blocks = fences.list_blocks(buf)
     eq(#blocks, 1, 'one fenced block')
     local runs = hl.runs_for_block(buf, blocks[1])

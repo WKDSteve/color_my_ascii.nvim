@@ -12,7 +12,7 @@
 ---
 --- Both functions are read-only and side-effect free; neither triggers a
 --- highlight pass. A block color_my_ascii has not painted yields runs whose
---- `group` is nil throughout — the honest answer, and the caller's cue to fall
+--- `group` is nil throughout — the correct answer, and the caller's cue to fall
 --- back to whatever it would otherwise have done.
 ---
 --- Pair with `color_my_ascii.api.fences` to obtain the blocks themselves:
