@@ -28,7 +28,7 @@ return function(H)
   eq(setup_ok, true, 'setup() reports success')
   ok(setup_err == nil, 'and no error')
 
-  -- Re-callable, which is the whole point: the plugin/ bootstrap calls it once
+  -- Re-callable, which is the point: the plugin/ bootstrap calls it once
   -- with defaults and the user's own config calls it again.
   eq(cma.setup({ language_detection_threshold = 4 }), true, 'setup() can be called again')
   eq(require('color_my_ascii.config').get().language_detection_threshold, 4, 'with effect')

@@ -39,7 +39,7 @@ return function(H)
   -- --------------------------------------------------- the two are independent
   --
   -- A second buffer must be unaffected by the first one's per-buffer state:
-  -- that is the whole point of having a per-buffer switch at all.
+  -- that is the point of having a per-buffer switch at all.
 
   local other = fixture()
   cma.setup_buffer(other)
