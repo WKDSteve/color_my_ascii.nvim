@@ -16,7 +16,7 @@ Issues and pull requests are welcome. For major changes, please open an issue fi
 The code is formatted with [stylua](https://github.com/JohnnyMorganz/StyLua) and
 linted with [luacheck](https://github.com/lunarmodules/luacheck). Both configs live
 at the repo root (`.stylua.toml`, `.luacheckrc`) and are enforced in CI
-(`.github/workflows/lint.yml`) on every push and pull request.
+(`.github/workflows/ci.yml`, generated from `.testing.lua`) on every push and pull request.
 
 Before opening a PR, run both locally:
 
