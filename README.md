@@ -98,4 +98,5 @@ MIT — see [LICENSE](./LICENSE).
 - [gitsuite.nvim](https://github.com/WKDSteve/gitsuite.nvim): The conflict feature of gitsuite.nvim filters out regions inside fenced blocks, using the fences of color_my_ascii.nvim (`color_my_ascii.api.fences`). ([picture](assets/graphs/pair/gitsuite.nvim--color_my_ascii.nvim.png))
 - [markdown.nvim](https://github.com/WKDSteve/markdown.nvim): markdown.nvim lets color_my_ascii.nvim color the fenced code blocks (`fenced_scope.provider = "auto"`) and falls back to its own coloring without it. ([picture](assets/graphs/pair/markdown.nvim--color_my_ascii.nvim.png))
 - [mdview.nvim](https://github.com/WKDSteve/mdview.nvim): mdview.nvim asks color_my_ascii.nvim which fences to color in the preview (`color_my_ascii.fences`). ([picture](assets/graphs/pair/mdview.nvim--color_my_ascii.nvim.png))
+- [ui.nvim](https://github.com/WKDSteve/ui.nvim): The right-click menu of ui.nvim shows a Color My ASCII fly-out (only in a Markdown buffer) with the entries of color_my_ascii.nvim (`color_my_ascii.integrations.menu`) when it is installed. ([picture](assets/graphs/pair/ui.nvim--color_my_ascii.nvim.png))
 <!-- connections:end -->
