@@ -222,12 +222,16 @@ return function(H)
 
   local unnamed = H.scratch('markdown', { 'x' })
   eq(util.cwd_for(unnamed), vim.fn.getcwd(), 'an unnamed buffer runs in the editor cwd')
-  vim.api.nvim_buf_set_name(unnamed, vim.fn.tempname() .. '/doc.md')
+  local doc_dir = vim.fn.tempname()
+  vim.api.nvim_buf_set_name(unnamed, doc_dir .. '/doc.md')
+  eq(util.cwd_for(unnamed), vim.fn.getcwd(), 'a directory that does not exist cannot be a cwd')
+  vim.fn.mkdir(doc_dir, 'p')
   eq(
     util.cwd_for(unnamed),
     vim.fn.fnamemodify(vim.api.nvim_buf_get_name(unnamed), ':p:h'),
     'a named one in its own directory'
   )
+  vim.fn.delete(doc_dir, 'rf')
   vim.api.nvim_buf_delete(unnamed, { force = true })
 
   -- current_block resolves from the cursor, fence lines included.

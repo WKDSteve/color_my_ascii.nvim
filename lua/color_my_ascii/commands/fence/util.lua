@@ -158,13 +158,15 @@ end
 --- happens to be — resolve it from the buffer being acted on instead, so a
 --- stray `:cd` in an unrelated window can't redirect where `:Fence run`/
 --- `:Fence format` execute). Falls back to the editor cwd, captured explicitly
---- at call time, for unnamed buffers.
+--- at call time, for unnamed buffers and for names without a directory on disk
+--- (`oil://...`, a file in a folder that does not exist yet).
 ---@param bufnr integer
 ---@return string
 function M.cwd_for(bufnr)
   local name = api.nvim_buf_get_name(bufnr)
-  if name ~= '' then
-    return vim.fn.fnamemodify(name, ':p:h')
+  local dir = name ~= '' and vim.fn.fnamemodify(name, ':p:h') or ''
+  if dir ~= '' and vim.fn.isdirectory(dir) == 1 then
+    return dir
   end
   return vim.fn.getcwd()
 end
