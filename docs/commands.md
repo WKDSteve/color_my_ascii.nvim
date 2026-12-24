@@ -81,7 +81,9 @@ language tags.
 suggested filename (extension derived from the fence language) + file completion.
 `--open` opens the file after; `--replace` swaps the block for a link reference
 (literate tangle). `~`, `$NAME` and `%NAME%` are replaced, for `import`, too; a
-completed name that holds such text itself is written `\$NAME`.
+completed name that holds such text itself is written `\$NAME`. Not on Windows:
+the backslash is the separator there (`C:\Users\%USERNAME%`), and such a name is
+not offered.
 
 **export --html / yank --ansi** — export or copy the block's *applied*
 color_my_ascii highlighting instead of plain text, via

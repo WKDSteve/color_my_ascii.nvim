@@ -8,6 +8,16 @@ return function(H)
   local fence = require('color_my_ascii.commands.fence')
   local fence_path = require('color_my_ascii.commands.fence.path')
 
+  -- What follows holds for one system or the other, whatever this one is; the end of the file has the Windows cases.
+  local is_windows = fence_path.is_windows
+  eq(is_windows(), vim.fn.has('win32') == 1, 'the system is asked')
+  local function on(windows)
+    fence_path.is_windows = function()
+      return windows
+    end
+  end
+  on(false)
+
   local root = vim.fs.normalize(vim.fn.tempname()) .. '_cma_path'
   local old_cwd = vim.fn.getcwd()
   local old_env = vim.env.CMA_SPEC
@@ -146,6 +156,28 @@ return function(H)
     eq(fence_path.expand([[\$CMA_SPEC/$CMA_SPEC]]), '$CMA_SPEC/' .. root .. '/my dir', 'expand: masked and not')
   end
 
+  -- ---- Windows: a backslash before a reference is the separator ----------------
+  on(true)
+  do
+    local dir = root .. '/my dir'
+    eq(
+      fence_path.expand([[C:\Users\%CMA_SPEC%\a.js]]),
+      [[C:\Users\]] .. dir .. [[\a.js]],
+      'Windows: \\%NAME% is replaced'
+    )
+    eq(fence_path.expand([[C:\$CMA_SPEC\a.js]]), [[C:\]] .. dir .. [[\a.js]], 'Windows: \\$NAME is replaced')
+    eq(fence_path.expand([[C:\${CMA_SPEC}]]), [[C:\]] .. dir, 'Windows: \\${NAME} is replaced')
+    eq(fence_path.expand([[C:\$CMA_UNSET\a]]), [[C:\$CMA_UNSET\a]], 'Windows: a name that is not set stays')
+    local items = table.concat(offered(''), '|')
+    ok(items:find('cost$5.js', 1, true) and items:find('$CMA_UNSET.js', 1, true), 'Windows: names that read back')
+    eq(items:find('CMA_SPEC', 1, true), nil, 'Windows: a name that would be replaced is not offered')
+    eq(#offered('$CMA_SPEC.'), 0, 'Windows: nor from its start')
+    on(false)
+    eq(fence_path.expand([[/x/\%CMA_SPEC%/a.js]]), '/x/%CMA_SPEC%/a.js', 'elsewhere: \\%NAME% is the text itself')
+    eq(fence_path.expand([[/x/\${CMA_SPEC}]]), '/x/${CMA_SPEC}', 'elsewhere: \\${NAME}, too')
+  end
+
+  fence_path.is_windows = is_windows
   vim.env.CMA_SPEC = old_env
   vim.cmd('cd ' .. vim.fn.fnameescape(old_cwd))
   api.nvim_buf_delete(buf, { force = true })
