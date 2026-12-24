@@ -149,7 +149,7 @@ return function(H)
 
   require('color_my_ascii.config').setup({})
 
-  -- ---- a sentence is no marker -------------------------------------------------
+  -- ---- a sentence is no marker, and a new filetype means new blocks ----------
   do
     local cma = require('color_my_ascii')
     cma.setup({ comment_ascii = { enable = true, filetypes = { 'lua' } } })
@@ -171,6 +171,19 @@ return function(H)
       vim.api.nvim_buf_set_lines(art, 1, 2, false, { '-- ' .. marker })
       H.eq(#require('color_my_ascii.comment_ascii').find_blocks(art), 1, marker .. ' is a marker')
     end
+
+    cma.setup_buffer(art)
+    local function rows()
+      local set = {}
+      for _, m in ipairs(H.marks(art, 'ColorMyAscii')) do
+        set[m.row] = true
+      end
+      return set
+    end
+    H.ok(rows()[2] and not rows()[6], 'as lua the block in the comment is painted')
+    vim.bo[art].filetype = 'markdown'
+    cma.setup_buffer(art)
+    H.ok(rows()[6], 'as markdown the fenced one is, although the text is the same')
     vim.api.nvim_buf_delete(art, { force = true })
     cma.setup({})
   end
