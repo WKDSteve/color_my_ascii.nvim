@@ -28,10 +28,12 @@ function M.clear_buffer(bufnr)
   buffer_extmarks[bufnr] = nil
 end
 
---- Extmark priorities. Neovim does not draw marks of one start and one priority in the order they were set, so what is
---- meant to lie below the rest needs a lower one: the muted text would hide the first character of a line otherwise.
---- Both stay above the fence backgrounds (80 and 90, fence_hl).
-local PRIORITY, PRIORITY_DEFAULT = 100, 95
+--- Extmark priority by the context of a mark, 100 for the rest. Neovim does not draw marks of one start and one priority
+--- in the order they were set, and draws one that starts later over one that starts earlier: the muted text would hide
+--- the first character of a line, and the `=` of a `:=` would show the color of the character over the keyword's.
+--- All of them stay above the fence backgrounds (80 and 90, fence_hl) and below treesitter (150, highlighter_ts).
+---@type table<string, integer>
+local PRIORITY = { default = 95, keywords = 105 }
 
 --- Apply highlighting to a single character range.
 --- Takes the line's content from the caller instead of re-fetching it via the API,
@@ -48,7 +50,7 @@ local PRIORITY, PRIORITY_DEFAULT = 100, 95
 local function highlight_range(bufnr, line, col_start, col_end, hl_group, context, line_content)
   local cfg = config.get()
 
-  local priority = context == 'default' and PRIORITY_DEFAULT or PRIORITY
+  local priority = PRIORITY[context] or 100
   local ok, id, err = safe_api.set_extmark(bufnr, namespace, line, col_start, col_end, hl_group, line_content, priority)
 
   if ok then

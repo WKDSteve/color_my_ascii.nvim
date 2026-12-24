@@ -162,6 +162,19 @@ return function(H)
   eq(count_hl(marks, 'Keyword'), 1, 'it stays a keyword')
   vim.api.nvim_buf_delete(buf, { force = true })
 
+  -- `:=` is a keyword of Go and both of its characters have a color of their own: the keyword lies above them.
+  config.setup({ treesitter = NO_TS })
+  buf = select(2, paint({ '```ascii-go', 'x := 1', '```' }))
+  local on_top
+  for _, m in ipairs(vim.api.nvim_buf_get_extmarks(buf, vim.api.nvim_create_namespace(NS), 0, -1, { details = true })) do
+    if m[3] <= 3 and m[4].end_col > 3 and (not on_top or m[4].priority >= on_top.priority) then
+      on_top = m[4]
+    end
+  end
+  eq(on_top.end_col, 4, 'the whole := has the color of the keyword')
+  eq(on_top.hl_group, config.get_keyword_languages(':=')[1].hl, 'which is the one of the language')
+  vim.api.nvim_buf_delete(buf, { force = true })
+
   -- `new` and `display` are keywords elsewhere (cpp, css, ...), in C they are names like any other.
   config.setup({ enable_function_names = true, treesitter = NO_TS })
   marks, buf = paint({ '```ascii-c', 'display(new(x))', '```' })
