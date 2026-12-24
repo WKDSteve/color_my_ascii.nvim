@@ -235,6 +235,7 @@ function M.run(argv)
 
   local content
   if flags.html then
+    util.repaint(bufnr)
     local html = require('color_my_ascii.highlight_export').to_html(bufnr, block)
     content = vim.split(html, '\n', { plain = true })
   else
