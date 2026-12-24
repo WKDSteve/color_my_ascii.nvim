@@ -73,5 +73,56 @@ return function(H)
   ok(H.notified(msgs, 'replace_format'), 'link: and is reported')
   require('color_my_ascii.config').setup({})
 
+  -- ---- overwriting: a write that fails half way leaves the old file --------
+  local target = dir .. '/kept.lua'
+  local function overwrite()
+    local dialog = package.loaded['lib.nvim.ui.dialog']
+    package.loaded['lib.nvim.ui.dialog'] = {
+      yesno = function(_, _, cb)
+        cb(true)
+      end,
+    }
+    msgs = H.capture_notify(function()
+      run({ target })
+    end)
+    package.loaded['lib.nvim.ui.dialog'] = dialog
+  end
+  local function bytes()
+    local f = assert(io.open(target, 'rb'))
+    local s = f:read('*a')
+    f:close()
+    return s
+  end
+  vim.fn.writefile({ 'the old text' }, target)
+  buf = doc({ '```lua', 'new 1', 'new 2', '```' }, 2)
+
+  local io_open, fs_write = io.open, vim.uv.fs_write
+  rawset(io, 'open', function(path, mode)
+    local f, err = io_open(path, mode)
+    if not f or not mode or not mode:find('w', 1, true) then
+      return f, err
+    end
+    return {
+      write = function()
+        return nil, 'ENOSPC'
+      end,
+      close = function()
+        return f:close()
+      end,
+    }
+  end)
+  vim.uv.fs_write = function()
+    return nil, 'ENOSPC'
+  end
+  overwrite()
+  rawset(io, 'open', io_open)
+  vim.uv.fs_write = fs_write
+  eq(bytes(), 'the old text\n', 'full disk: the old file is still whole')
+  ok(H.notified(msgs, 'failed to write'), 'full disk: reported')
+
+  overwrite()
+  eq(bytes(), 'new 1\nnew 2\n', 'overwrite: the new text, with one line end at the end')
+  eq(#vim.fn.readdir(dir), #vim.fn.glob(dir .. '/*.lua', false, true), 'overwrite: no temp file is left')
+
   vim.fn.delete(dir, 'rf')
 end

@@ -126,11 +126,22 @@ end
 ---@param path string
 ---@param flags { open?: boolean, replace?: boolean, tick: integer }
 local function write_content(bufnr, block, content, path, flags)
-  -- mkdir -p + write via lib.nvim.fs.write.to_file. lib.nvim is a required
-  -- dependency (see the module requires at the top of this file and
-  -- docs/requirements.md) -- no fallback here, matching that. It takes a
-  -- single string, so the lines are joined first.
-  local ok, err = require('lib.nvim.fs.write.to_file')(path, table.concat(content, '\n'))
+  -- lib.nvim is a required dependency (see the module requires at the top of
+  -- this file and docs/requirements.md) -- no fallback here, matching that.
+  local text = table.concat(content, '\n')
+  local ok, err
+  local stat = vim.uv.fs_stat(path)
+  if stat and stat.type == 'file' and vim.fn.filewritable(path) == 1 then
+    -- An existing file is replaced in one step: a full disk or a crash leaves the old one, not a cut one. A
+    -- write-protected file goes the other way and is refused there.
+    if text ~= '' and text:sub(-1) ~= '\n' then
+      text = text .. '\n'
+    end
+    ok, err = require('lib.nvim.fs.write.atomic')(path, text)
+  else
+    -- mkdir -p, a trailing newline if there is none
+    ok, err = require('lib.nvim.fs.write.to_file')(path, text)
+  end
   if not ok then
     util.notify('export: failed to write ' .. path .. (err and (': ' .. err) or ''), vim.log.levels.ERROR)
     return
