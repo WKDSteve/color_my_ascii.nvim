@@ -37,7 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `:Fence wrap` / `import` / `format` / `open`: text that holds a fence of its own gets longer fences around it.
 - `:Fence export`: `--replace` after a late answer to the path prompt no longer replaces other lines; the link works with blanks in the path and stays in its list item; an existing file is replaced in one step; `--html` keeps a blank first line.
 - `:Fence yank --ansi` / `export --html`: colors of the current text, and the ones on screen where highlights overlap.
-- `:Fence export` / `import`: a completed path is read back as that very file: blanks as `\ `, a set `$NAME` / `%NAME%` in a file name as `\$NAME` / `\%NAME%`, `./` before `~`, a quote or `--`. Completion works inside of quotes, too.
+- `:Fence export` / `import`: a completed path is read back as that very file: blanks as `\ `, a set `$NAME` / `%NAME%` in a file name as `\$NAME` / `\%NAME%` (not on Windows, where `\%NAME%` is a separator and the variable), `./` before `~`, a quote or `--`. Completion works inside of quotes, too.
 - `:Fence run` / `format`: work in a buffer whose directory does not exist.
 - `:Fence align`: combining marks and emoji sequences count as one character; a `|` in the text of a `│` box is no edge.
 - `:ColorMyAscii ensure-blank-lines`: no blank lines inside a block after a line such as `` ```code``` in a sentence `` or `` - ```sh ``. The line scanner and `check-fences` no longer take the former for a fence.
