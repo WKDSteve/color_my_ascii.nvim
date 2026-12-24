@@ -84,7 +84,7 @@ function M.run(_argv)
     return
   end
 
-  local content = util.content(buf, block)
+  local content = util.code(buf, block)
   local tmp = vim.fn.tempname() .. '.' .. util.ext_for(lang)
   vim.fn.writefile(content, tmp)
 

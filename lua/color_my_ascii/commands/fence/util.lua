@@ -26,6 +26,73 @@ function M.content(bufnr, block)
   return api.nvim_buf_get_lines(bufnr, block.content_start, block.content_end, false)
 end
 
+--- What stands before the code on every line of a block inside a list item or a
+--- quote: the text before the opening fence, a list marker as blanks.
+---@param bufnr integer
+---@param block table
+---@return string
+function M.prefix(bufnr, block)
+  local line = api.nvim_buf_get_lines(bufnr, block.open_row, block.open_row + 1, false)[1] or ''
+  local lead = line:match('^(.-)```') or line:match('^(.-)~~~') or ''
+  return (lead:gsub('[^%s>]', ' '))
+end
+
+--- `line` without `prefix`, or without as much of it as the line has.
+---@internal
+---@param line string
+---@param prefix string
+---@return string
+local function strip(line, prefix)
+  if line:sub(1, #prefix) == prefix then
+    return line:sub(#prefix + 1)
+  end
+  local pos = 1
+  for i = 1, #prefix do
+    if prefix:sub(i, i) == '>' then
+      local _, stop = line:find('^%s*>', pos)
+      if not stop then
+        break
+      end
+      pos = stop + 1
+    elseif line:find('^[ \t]', pos) then
+      pos = pos + 1
+    end
+  end
+  return line:sub(pos)
+end
+
+--- The code of a block: its content lines without the indent or quote marker of
+--- the list item or quote the block is in, which is no part of the code.
+---@param bufnr integer
+---@param block table
+---@return string[] lines
+---@return string prefix What `with_prefix` puts back
+function M.code(bufnr, block)
+  local lines, prefix = M.content(bufnr, block), M.prefix(bufnr, block)
+  if prefix ~= '' then
+    for i, line in ipairs(lines) do
+      lines[i] = strip(line, prefix)
+    end
+  end
+  return lines, prefix
+end
+
+--- The inverse of `code`: `lines` as they stand in the buffer.
+---@param lines string[]
+---@param prefix string
+---@return string[]
+function M.with_prefix(lines, prefix)
+  if prefix == '' then
+    return lines
+  end
+  local bare = prefix:gsub('%s+$', '')
+  local out = {}
+  for i, line in ipairs(lines) do
+    out[i] = line == '' and bare or prefix .. line
+  end
+  return out
+end
+
 --- Prefixed notify.
 ---@param msg string
 ---@param level? integer

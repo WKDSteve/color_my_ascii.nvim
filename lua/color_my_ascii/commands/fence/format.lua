@@ -55,8 +55,9 @@ function M.run(_argv)
     return
   end
 
-  local content = util.content(buf, block)
-  local input = table.concat(content, '\n')
+  local before = table.concat(util.content(buf, block), '\n')
+  local lines, prefix = util.code(buf, block)
+  local input = table.concat(lines, '\n')
 
   -- Anchor the interior so a slow formatter can't corrupt a shifted region.
   local ns = api.nvim_create_namespace('ColorMyAsciiFenceFormat')
@@ -84,17 +85,17 @@ function M.run(_argv)
       end
 
       -- The extmarks track a *shifted* region, not an *edited* one: re-verify
-      -- the interior against what was actually sent to the formatter, so an
+      -- the interior against what it was when the formatter started, so an
       -- edit made inside the block while it was formatting is not silently
       -- overwritten by output computed from the pre-edit text.
       local current = table.concat(api.nvim_buf_get_lines(buf, sp[1], ep[1], false), '\n')
-      if current ~= input then
+      if current ~= before then
         util.notify('formatter result discarded: block content changed while formatting', vim.log.levels.WARN)
         return
       end
 
       local out = vim.split(res.stdout:gsub('\n$', ''), '\n')
-      api.nvim_buf_set_lines(buf, sp[1], ep[1], false, out)
+      api.nvim_buf_set_lines(buf, sp[1], ep[1], false, util.with_prefix(out, prefix))
       util.notify('formatted ' .. lang .. ' block')
     end)
   end)
