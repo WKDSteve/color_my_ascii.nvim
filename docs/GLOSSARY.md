@@ -48,5 +48,5 @@ to read more. How to use the commands is in [commands.md](commands.md).
 | Term | Meaning here | More |
 | --- | --- | --- |
 | **lib.nvim** | Shared base of the plugins of this family: command layer, notifications, file writes, progress. | [lib.nvim](https://github.com/WKDSteve/lib.nvim) |
-| **ui.nvim** | Optional here. When it is installed, its kit (`ui.kit`) asks for the export path and shows the hover float. | [ui.nvim](https://github.com/WKDSteve/ui.nvim) |
+| **ui.nvim** | Optional here. When it is installed, its kit (`ui.kit`) asks for the export path, confirms an overwrite and shows the hover float. | [ui.nvim](https://github.com/WKDSteve/ui.nvim) |
 | **testing.nvim** | Test runner of this family; runs the specs headless. | [testing.nvim](https://github.com/WKDSteve/testing.nvim) |
