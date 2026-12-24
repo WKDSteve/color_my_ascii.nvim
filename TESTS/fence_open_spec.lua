@@ -67,4 +67,25 @@ return function(H)
     done(src, tbuf)
     eq(vim.fn.filereadable(file), 0, 'the file goes with the buffer')
   end
+
+  -- ---- the block or its buffer is gone: say so, touch nothing --------------
+  do
+    local src, tbuf = session()
+    api.nvim_buf_set_lines(src, 1, 4, false, {})
+    api.nvim_buf_set_lines(tbuf, 0, -1, false, { 'b' })
+    local msgs = H.capture_notify(function()
+      vim.cmd('silent write')
+    end)
+    eq(text(src), 'x|y', 'a removed block: its text is not put between other lines')
+    ok(H.notified(msgs, 'no longer there'), 'a removed block is reported')
+    done(src, tbuf)
+
+    src, tbuf = session()
+    api.nvim_buf_delete(src, { force = true })
+    msgs = H.capture_notify(function()
+      vim.cmd('silent write')
+    end)
+    ok(H.notified(msgs, 'closed'), 'a closed source buffer is reported')
+    done(src, tbuf)
+  end
 end
