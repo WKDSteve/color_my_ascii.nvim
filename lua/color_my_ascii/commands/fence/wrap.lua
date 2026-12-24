@@ -24,9 +24,13 @@ function M.wrap(argv, ctx)
     l1, l2 = l2, l1
   end
 
+  -- Longer than any fence in the wrapped lines, which would close the block.
+  local inside = util.longest_fence(api.nvim_buf_get_lines(buf, l1 - 1, l2, false), '`')
+  local delim = ('`'):rep(math.max(3, inside + 1))
+
   -- Insert the closing fence first (higher line index) so l1 stays valid.
-  api.nvim_buf_set_lines(buf, l2, l2, false, { '```' })
-  api.nvim_buf_set_lines(buf, l1 - 1, l1 - 1, false, { '```' .. lang })
+  api.nvim_buf_set_lines(buf, l2, l2, false, { delim })
+  api.nvim_buf_set_lines(buf, l1 - 1, l1 - 1, false, { delim .. lang })
   util.notify(('wrapped lines %d-%d in a fence'):format(l1, l2))
 end
 
