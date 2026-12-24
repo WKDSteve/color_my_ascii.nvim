@@ -40,6 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `:Fence export` / `import`: a completed path is read back as that very file: blanks as `\ ` (on Windows in quotes: `C:\tmp\ --open` is a directory and a flag there), a set `$NAME` / `%NAME%` in a file name as `\$NAME` / `\%NAME%` (not on Windows, where `\%NAME%` is a separator and the variable), `./` before `~`, a quote or `--`. Completion works inside of quotes, too.
 - `:Fence run` / `format`: work in a buffer whose directory does not exist.
 - `:Fence align`: combining marks and emoji sequences count as one character; a `|` in the text of a `│` box is no edge.
+- `:Fence open` and `:Fence export --open` open the file by its real name, whatever characters it has.
 - `:ColorMyAscii ensure-blank-lines`: no blank lines inside a block after a line such as `` ```code``` in a sentence `` or `` - ```sh ``. The line scanner and `check-fences` no longer take the former for a fence.
 - A line with many repeated keywords, or one very long word, no longer freezes the editor or fills the memory.
 - `` ```c++ `` and `` ```c# `` blocks get their own language instead of C.
