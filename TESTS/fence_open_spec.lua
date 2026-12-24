@@ -142,6 +142,38 @@ return function(H)
     done(src, tbuf)
   end
 
+  -- ---- the temp directory is behind a link (macOS): still the split's own file --
+  do
+    local real = vim.fn.tempname()
+    vim.fn.mkdir(real, 'p')
+    if vim.uv.fs_symlink(real, real .. '_alias', { dir = true, junction = true }) then
+      local tempname = vim.fn.tempname
+      rawset(vim.fn, 'tempname', function()
+        return real .. '_alias/block'
+      end)
+      local src, tbuf = session()
+      rawset(vim.fn, 'tempname', tempname)
+      -- The buffer under the name of the other side, whichever Neovim took.
+      local get_name = api.nvim_buf_get_name
+      for _, dir in ipairs({ real, real .. '_alias' }) do
+        api.nvim_buf_get_name = function(b)
+          return b == tbuf and dir .. '/block.lua' or get_name(b)
+        end
+        api.nvim_buf_set_lines(src, 2, 3, false, { 'typed in the source' })
+        api.nvim_buf_set_lines(tbuf, 0, -1, false, { 'b' })
+        refused('write')
+        eq(text(src), 'x|```lua|typed in the source|```|y', 'linked temp directory: :w leaves the block alone')
+        eq(vim.bo[tbuf].modified, true, 'linked temp directory: and is not saved')
+        refused('write!')
+        eq(text(src), 'x|```lua|b|```|y', 'linked temp directory: :w! overwrites')
+      end
+      api.nvim_buf_get_name = get_name
+      done(src, tbuf)
+      vim.uv.fs_unlink(real .. '_alias')
+    end
+    vim.fn.delete(real, 'rf')
+  end
+
   -- ---- the block only moved: no change --------------------------------------
   do
     local src, tbuf = session()

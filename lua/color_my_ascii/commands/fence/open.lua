@@ -92,7 +92,11 @@ end
 ---@param tbuf integer
 ---@return boolean
 local function own_file(tbuf)
-  return vim.fs.normalize(vim.fn.expand('<amatch>')) == vim.fs.normalize(api.nvim_buf_get_name(tbuf))
+  -- Neovim may have resolved a link in only one of the two: the temp directory of macOS is behind one.
+  local function real(path)
+    return vim.fs.normalize(vim.uv.fs_realpath(path) or path, { expand_env = false })
+  end
+  return real(vim.fn.expand('<amatch>')) == real(api.nvim_buf_get_name(tbuf))
 end
 
 --- Whether the running `:w` of `tbuf` may go on (asked in `BufWritePre`). A copy may always be written: it is

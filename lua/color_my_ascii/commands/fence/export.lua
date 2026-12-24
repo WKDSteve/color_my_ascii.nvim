@@ -49,6 +49,15 @@ local function relpath(target, base)
   if target:sub(1, #base + 1) == base .. '/' then
     return './' .. target:sub(#base + 2)
   end
+  -- The same directory by another name: Neovim resolves links in the name of a buffer, not in a typed path.
+  local dir, name = target:match('^(.*)/([^/]*)$')
+  local real_dir, real_base = vim.uv.fs_realpath(dir or ''), vim.uv.fs_realpath(base)
+  if real_dir and real_base then
+    real_dir, real_base = real_dir:gsub('\\', '/') .. '/', real_base:gsub('\\', '/'):gsub('/$', '') .. '/'
+    if real_dir:sub(1, #real_base) == real_base then
+      return './' .. real_dir:sub(#real_base + 1) .. name
+    end
+  end
   return target
 end
 
