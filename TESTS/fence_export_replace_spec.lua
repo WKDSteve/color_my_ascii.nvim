@@ -69,6 +69,24 @@ return function(H)
   eq(link(BLOCK, 2, 'two.lua', '%s:\n%s'), 'two.lua:|./two.lua', 'link: a format with a line break')
   eq(link({ '- i', '', '  ```lua', '  a', '  ```' }, 4, 'l.lua'), '- i||  [l.lua](./l.lua)', 'link: stays in the item')
 
+  -- the directory by another name (a link; the temp directory of macOS is behind one)
+  local alias = dir .. '_alias'
+  if vim.uv.fs_symlink(dir, alias, { dir = true, junction = true }) then
+    require('color_my_ascii.config').setup({})
+    vim.fn.mkdir(dir .. '/sub', 'p')
+    for file, want in pairs({ ['alias.lua'] = './alias.lua', ['sub/alias.lua'] = './sub/alias.lua' }) do
+      buf = doc(BLOCK, 2)
+      api.nvim_buf_set_name(buf, vim.uv.fs_realpath(dir) .. '/doc.md')
+      H.capture_notify(function()
+        run({ alias .. '/' .. file, '--replace' })
+      end)
+      eq(text(buf), '[alias.lua](' .. want .. ')', 'link: relative through a linked directory')
+      api.nvim_buf_delete(buf, { force = true })
+    end
+    vim.fn.delete(dir .. '/sub', 'rf')
+    vim.uv.fs_unlink(alias)
+  end
+
   eq(link(BLOCK, 2, 'bad.lua', '%d %s'), '```lua|a|```', 'link: a broken format leaves the block')
   ok(H.notified(msgs, 'replace_format'), 'link: and is reported')
   require('color_my_ascii.config').setup({})
