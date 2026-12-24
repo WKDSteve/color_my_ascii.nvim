@@ -148,4 +148,30 @@ return function(H)
   end
 
   require('color_my_ascii.config').setup({})
+
+  -- ---- a sentence is no marker -------------------------------------------------
+  do
+    local cma = require('color_my_ascii')
+    cma.setup({ comment_ascii = { enable = true, filetypes = { 'lua' } } })
+    local art = H.scratch('lua', {
+      '-- ascii art of the box below',
+      '-- ascii',
+      '-- +--+',
+      '-- /ascii',
+      '',
+      '```ascii',
+      '+==+',
+      '```',
+    })
+    vim.bo[art].commentstring = '-- %s'
+    local found = require('color_my_ascii.comment_ascii').find_blocks(art)
+    H.eq(#found, 1, 'one block')
+    H.eq(found[1].start_line, 1, 'it starts at the marker, not at the sentence before it')
+    for _, marker in ipairs({ 'ascii-lua', 'ascii:c', 'ascii python', 'ascii - c++' }) do
+      vim.api.nvim_buf_set_lines(art, 1, 2, false, { '-- ' .. marker })
+      H.eq(#require('color_my_ascii.comment_ascii').find_blocks(art), 1, marker .. ' is a marker')
+    end
+    vim.api.nvim_buf_delete(art, { force = true })
+    cma.setup({})
+  end
 end
