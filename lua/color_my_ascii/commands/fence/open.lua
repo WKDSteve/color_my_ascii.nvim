@@ -131,7 +131,8 @@ function M.run(argv)
     buffer = tbuf,
     desc = '[color_my_ascii] Sync fence edit back to the source buffer',
   })
-  ids[#ids + 1] = autocmd.create({ 'BufWipeout', 'BufDelete', 'BufUnload' }, function()
+  -- Not BufUnload: `:e` and `:e!` unload the buffer too, before they read the file again.
+  ids[#ids + 1] = autocmd.create({ 'BufWipeout', 'BufDelete' }, function()
     M.cleanup(tbuf)
   end, {
     group = grp,
