@@ -36,4 +36,6 @@ return function(H)
   end
 
   config.setup({})
+
+  ok(#inspect.inspect_char('+').groups > 0, 'a character that is magic in a Lua pattern is found in its groups')
 end

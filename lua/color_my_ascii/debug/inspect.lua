@@ -26,7 +26,7 @@ function M.inspect_char(char)
 
   -- Check which groups contain this character
   for group_name, group_data in pairs(cfg.groups) do
-    if group_data.chars:find(vim.pesc(char), 1, true) then
+    if group_data.chars:find(char, 1, true) then
       table.insert(result.groups, group_name)
       if not result.highlight then
         result.highlight = group_data.hl
