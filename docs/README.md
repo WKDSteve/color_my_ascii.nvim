@@ -23,6 +23,7 @@ short version of all of it; `:help color_my_ascii` is the same ground offline.
 | [schemes.md](schemes.md) | The built-in colour schemes, how to modify one, and how to write your own |
 | [api.md](api.md) | The two public APIs: fenced-block detection, and reading the applied highlighting back out as data |
 | [integrations.md](integrations.md) | The optional context-menu integration |
+| [GLOSSARY.md](GLOSSARY.md) | What the terms used here mean, with references |
 
 ## Why it is the way it is
 

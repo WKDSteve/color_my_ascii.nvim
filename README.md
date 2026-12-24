@@ -60,6 +60,7 @@ each page answers.
 - [Supported languages](./docs/languages.md) — the 31 built-in languages and standard fence-tag support.
 - [Fence API](./docs/api.md) — public APIs for plugin authors: fenced-block detection, and reading back the applied highlighting.
 - [Color schemes](./docs/schemes.md) — built-in schemes and how to create your own.
+- [Glossary](./docs/GLOSSARY.md) — what the terms used here mean, with references.
 - [Bindings cheatsheet](./docs/BINDINGS.md) — every command, keymap and autocommand in one table.
 
 ### The rest
