@@ -70,6 +70,22 @@ local function distinct_tokens(text)
   return out
 end
 
+--- The words of a line that are followed by a `(`. Word by word rather than with
+--- one pattern for word and parenthesis: that one tries every start in a word
+--- against every end, which takes seconds on a line of base64.
+---@internal
+---@param text string
+---@return { name: string, from: integer, to: integer }[] found `from`/`to` 1-based, inclusive
+local function called_names(text)
+  local out = {}
+  for from, name, stop in text:gmatch('()([%w_]+)()') do
+    if text:find('^%s*%(', stop) then
+      out[#out + 1] = { name = name, from = from, to = stop - 1 }
+    end
+  end
+  return out
+end
+
 --- Detect and highlight function names (heuristic: word followed by '(')
 ---@internal
 ---@param bufnr integer Buffer number
@@ -80,24 +96,10 @@ local function highlight_function_names(bufnr, line_num, line_content)
     return
   end
 
-  local pattern = '([%w_]+)%s*%('
-  local start_pos = 1
-
-  while true do
-    local match_start, match_end, func_name = line_content:find(pattern, start_pos)
-
-    if not match_start then
-      break
+  for _, call in ipairs(called_names(line_content)) do
+    if not config.get_keyword_languages(call.name) then
+      highlight_range(bufnr, line_num, call.from - 1, call.to, 'Function', 'function', line_content)
     end
-
-    local func_end = match_start + #func_name - 1
-    local keyword_langs = config.get_keyword_languages(func_name)
-
-    if not keyword_langs then
-      highlight_range(bufnr, line_num, match_start - 1, func_end, 'Function', 'function', line_content)
-    end
-
-    start_pos = match_end + 1
   end
 end
 
@@ -311,26 +313,12 @@ function M.highlight_inline_codes(bufnr, range, inline_codes)
 
     -- Pass 3: Highlight function names in inline code
     if config.is_function_detection_enabled() then
-      local pattern = '([%w_]+)%s*%('
-      local start_pos = 1
-
-      while true do
-        local match_start, match_end, func_name = line_content:find(pattern, start_pos)
-
-        if not match_start then
-          break
-        end
-
-        local func_end = match_start + #func_name - 1
-        local keyword_langs = config.get_keyword_languages(func_name)
-
-        if not keyword_langs then
-          local abs_start = content_start_col + match_start - 1
-          local abs_end = content_start_col + func_end
+      for _, call in ipairs(called_names(line_content)) do
+        if not config.get_keyword_languages(call.name) then
+          local abs_start = content_start_col + call.from - 1
+          local abs_end = content_start_col + call.to
           highlight_range(bufnr, inline.line, abs_start, abs_end, 'Function', 'function', full_line)
         end
-
-        start_pos = match_end + 1
       end
     end
 

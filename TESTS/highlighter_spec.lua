@@ -341,4 +341,39 @@ return function(H)
   highlighter.highlight_inline_codes(rep_buf)
   eq(count_hl(H.marks(rep_buf, NS), 'Keyword'), 300, 'so does inline code')
   vim.api.nvim_buf_delete(rep_buf, { force = true })
+
+  -- One long word (base64, a hash) took time that grows with its square. Measured against the same length of
+  -- short words, so a slow machine does not matter.
+  config.setup({ treesitter = NO_TS })
+  local function cost(line)
+    local best = math.huge
+    for _, doc in ipairs({ { '```ascii', line, '```' }, { '`' .. line .. '`' } }) do
+      local b = H.scratch('markdown', doc)
+      local fastest = math.huge
+      for _ = 1, 3 do
+        local t = vim.uv.hrtime()
+        if #doc == 1 then
+          highlighter.highlight_inline_codes(b)
+        else
+          highlighter.highlight_block(b, parser.find_ascii_blocks(b)[1])
+        end
+        fastest = math.min(fastest, vim.uv.hrtime() - t)
+      end
+      best = best == math.huge and fastest or math.max(best, fastest)
+      vim.api.nvim_buf_delete(b, { force = true })
+    end
+    return best
+  end
+  local short, long = cost(('zz '):rep(6000)), cost(('z'):rep(18000))
+  ok(
+    long < short * 20,
+    ('one word of 18 kB is no slower than many: %.0f ms against %.0f ms'):format(long / 1e6, short / 1e6)
+  )
+
+  local call_marks, call_buf = paint({ '```ascii', 'zz_a(zz_b  (1), zz_c)', '```' })
+  ok(H.has_mark(call_marks, 1, 0, 4, 'Function'), 'a name in front of a parenthesis')
+  ok(H.has_mark(call_marks, 1, 5, 9, 'Function'), 'and one with blanks in between')
+  eq(count_hl(call_marks, 'Function'), 2, 'and no other')
+  vim.api.nvim_buf_delete(call_buf, { force = true })
+  config.setup({})
 end
