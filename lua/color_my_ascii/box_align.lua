@@ -106,18 +106,24 @@ local function border_span(chars, from)
   return nil
 end
 
+--- The right edge of a row whose left edge is `chars[left]`: the last character
+--- drawn like the left edge. Another vertical one (a `|` in a `│` box) is the edge
+--- only if nothing follows it, else it is text: `│ a | b`, `│ a │ see x|y`.
 ---@internal
 ---@param chars string[]
----@param from integer
----@return integer|nil idx Rightmost vertical-edge char at or after `from`, or nil
-local function last_vert_from(chars, from)
-  local found = nil
-  for k = from, #chars do
-    if VERT[chars[k]] then
-      found = k
+---@param left integer
+---@return integer|nil idx
+local function right_edge_of(chars, left)
+  local last = nil
+  for k = #chars, left + 1, -1 do
+    if chars[k] == chars[left] then
+      return k
+    end
+    if not last and chars[k] ~= ' ' and chars[k] ~= '\t' then
+      last = k
     end
   end
-  return found
+  return last and VERT[chars[last]] and last or nil
 end
 
 ---@class ColorMyAscii.BoxSpan
@@ -196,7 +202,7 @@ local function box_target(lines_chars, box)
 
   for _, li in ipairs(box.interior) do
     local chars = lines_chars[li]
-    local right = last_vert_from(chars, left + 1)
+    local right = right_edge_of(chars, left)
     local need
     if right then
       need = col(chars, right)
@@ -254,7 +260,7 @@ end
 ---@param target integer
 ---@return string
 local function rewrite_interior(chars, left, target)
-  local right = last_vert_from(chars, left + 1)
+  local right = right_edge_of(chars, left)
   local left_edge = chars[left]
   local right_edge = right and chars[right] or left_edge
 
@@ -318,7 +324,7 @@ function M.align(lines)
     end
     if not box_changed then
       for _, li in ipairs(box.interior) do
-        local right = last_vert_from(lines_chars[li], box.left + 1)
+        local right = right_edge_of(lines_chars[li], box.left)
         if not right or col(lines_chars[li], right) ~= target then
           box_changed = true
           break

@@ -201,4 +201,18 @@ return function(H)
     out = align.align({ '┌──┐', broken, '└──┘' })
     ok(out[2]:find('\255\254', 1, true) ~= nil, 'bytes that are no UTF-8 survive')
   end
+
+  -- ---- a `|` in the text of a `│` box is no edge -----------------------------
+  do
+    local out = align.align({ '┌───┐', '│ a │ see x | y', '│ long │', '└───┘' })
+    eq(
+      table.concat(out, '\n'),
+      '┌──────┐\n│ a    │ see x | y\n│ long │\n└──────┘',
+      'text behind the box is not taken into it'
+    )
+    out = align.align({ '┌───────┐', '│ a | b', '│ c     │', '└───────┘' })
+    eq(out[2], '│ a | b │', 'a missing edge is added behind the text, not made of its |')
+    out = align.align({ '┌─────┐', '│ ab |', '└─────┘' })
+    eq(out[2], '│ ab  |', 'an edge drawn with another character stays the edge')
+  end
 end
