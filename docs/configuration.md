@@ -63,6 +63,8 @@ require('color_my_ascii').setup({
     vim = 'vim',
     vimscript = 'vim',
     viml = 'vim',
+    -- ... and every other built-in language under its common tags
+    -- (languages.md, "Standard Fence Tag Support")
   },
 
   -- Optional treesitter integration, on by default (see "Treesitter Integration" below)
