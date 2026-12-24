@@ -125,6 +125,13 @@ function M.highlight_block(bufnr, block, detected_language, namespace)
   -- Content lines start right after the opening fence line (block.start_line).
   local content_start_line = block.start_line + 1
 
+  -- Of several captures that start at one place the later one is the more
+  -- specific (`@variable`, `@function.call`, `@function.builtin`). Neovim does
+  -- not draw marks of one start and one priority in the order they were set, so
+  -- each gets a higher priority than the one before.
+  ---@type table<string, integer>
+  local same_start = {}
+
   local ok_iter = pcall(function()
     for id, node in query:iter_captures(root, text, 0, -1) do
       local capture_name = query.captures[id]
@@ -145,6 +152,9 @@ function M.highlight_block(bufnr, block, detected_language, namespace)
       if line_content and paints then
         -- a comment_ascii line starts behind its comment prefix (see highlighter.highlight_block)
         local col = block.cols and block.cols[srow + 1] or 0
+        local start = srow .. ':' .. scol
+        local above = same_start[start] or 0
+        same_start[start] = above + 1
         safe_api.set_extmark(
           bufnr,
           namespace,
@@ -153,7 +163,7 @@ function M.highlight_block(bufnr, block, detected_language, namespace)
           col + ecol,
           '@' .. capture_name,
           (' '):rep(col) .. line_content,
-          PRIORITY
+          PRIORITY + math.min(above, 40)
         )
       end
     end
