@@ -1,4 +1,5 @@
--- TESTS/open_literal_spec.lua — `:Fence export --open` and `:Fence open`: a file is opened by its real name.
+-- TESTS/open_literal_spec.lua — `:Fence export --open`, `:Fence open` and the generated helptags: a file or
+-- directory is opened by its real name.
 ---@diagnostic disable: missing-fields
 
 return function(H)
@@ -106,6 +107,33 @@ return function(H)
       eq(api.nvim_buf_get_lines(0, 0, -1, false)[1], 'a', 'open: with the text of the block')
       api.nvim_buf_delete(0, { force = true })
     end
+
+    -- ---- the helptags of a checkout in such a directory ----------------------
+    vim.cmd.cd({ root, magic = { file = false, bar = false } })
+    local source = vim.fn.fnamemodify(debug.getinfo(1, 'S').source:sub(2), ':p:h:h')
+    local code = vim.fn.readfile(source .. '/plugin/color_my_ascii_autodoc.lua', 'b')
+    vim.list_extend(names, { 'x`mkdir marker`' })
+    for i, name in ipairs(names) do
+      local plugin = root .. '/tags' .. i .. name
+      vim.fn.mkdir(plugin .. '/plugin', 'p')
+      vim.fn.mkdir(plugin .. '/doc', 'p')
+      vim.fn.writefile(code, plugin .. '/plugin/autodoc.lua', 'b')
+      vim.fn.writefile({ '*cma-open-spec*' }, plugin .. '/doc/x.txt')
+      local tags = plugin .. '/doc/tags'
+      local function generated(since)
+        dofile(plugin .. '/plugin/autodoc.lua')
+        return vim.wait(2000, function()
+          local st = uv.fs_stat(tags)
+          return st ~= nil and st.mtime.sec > since
+        end, 10)
+      end
+      ok(generated(0), 'helptags: ' .. vim.inspect(name))
+      ok((vim.fn.readfile(tags)[1] or ''):find('^cma%-open%-spec\tx%.txt\t') ~= nil, 'helptags: the tag and its file')
+      uv.fs_utime(tags, 1000000000, 1000000000)
+      ok(generated(1000000000), 'helptags: older than the help file, ' .. vim.inspect(name))
+      eq(slashes(assert(uv.cwd())), root, 'helptags: the working directory stays')
+    end
+    eq(uv.fs_stat(root .. '/marker'), nil, 'no name was run as a command')
   end)
 
   vim.fn.tempname = old.tempname

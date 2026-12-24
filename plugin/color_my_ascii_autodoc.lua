@@ -21,8 +21,14 @@ local function tags_stale()
   if not tags then
     return true
   end
-  for _, txt in ipairs(vim.fn.glob(doc_dir .. '/*.txt', false, true)) do
-    local st = vim.uv.fs_stat(txt)
+  -- Listed, not globbed: the directory is a name, not a pattern.
+  local scan = vim.uv.fs_scandir(doc_dir)
+  while scan do
+    local name = vim.uv.fs_scandir_next(scan)
+    if not name then
+      break
+    end
+    local st = name:find('%.txt$') and vim.uv.fs_stat(doc_dir .. '/' .. name)
     if
       st and (st.mtime.sec > tags.mtime.sec or (st.mtime.sec == tags.mtime.sec and st.mtime.nsec > tags.mtime.nsec))
     then
@@ -35,8 +41,12 @@ end
 -- Generate helptags only if necessary
 if vim.fn.isdirectory(doc_dir) == 1 and tags_stale() then
   vim.schedule(function()
-    pcall(function()
-      vim.cmd('silent helptags ' .. vim.fn.fnameescape(doc_dir))
-    end)
+    -- `:helptags` reads its argument as a pattern, however it is escaped; `.` is none.
+    local cwd = vim.uv.cwd()
+    if not cwd or not vim.uv.chdir(doc_dir) then
+      return
+    end
+    pcall(vim.api.nvim_cmd, { cmd = 'helptags', args = { '.' }, mods = { silent = true } }, {})
+    vim.uv.chdir(cwd)
   end)
 end

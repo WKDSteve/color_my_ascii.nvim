@@ -41,6 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `:Fence run` / `format`: work in a buffer whose directory does not exist.
 - `:Fence align`: combining marks and emoji sequences count as one character; a `|` in the text of a `│` box is no edge.
 - `:Fence open` and `:Fence export --open` open the file by its real name, whatever characters it has.
+- Help tags are generated in a checkout whose directory has special characters in its name, too.
 - `:ColorMyAscii ensure-blank-lines`: no blank lines inside a block after a line such as `` ```code``` in a sentence `` or `` - ```sh ``. The line scanner and `check-fences` no longer take the former for a fence.
 - A line with many repeated keywords, or one very long word, no longer freezes the editor or fills the memory.
 - `` ```c++ `` and `` ```c# `` blocks get their own language instead of C.
