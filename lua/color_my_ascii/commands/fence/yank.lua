@@ -29,6 +29,7 @@ function M.run(argv)
 
   local text, count
   if ansi then
+    util.repaint(buf)
     text = require('color_my_ascii.highlight_export').to_ansi(buf, block)
     count = #util.content(buf, block)
   else

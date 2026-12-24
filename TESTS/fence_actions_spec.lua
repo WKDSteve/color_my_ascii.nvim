@@ -281,4 +281,25 @@ return function(H)
   end
 
   require('color_my_ascii.config').setup({})
+
+  -- ---- --ansi / --html right after an edit ----------------------------------
+  -- The repaint waits for the debounce; the colors of the old text would sit on the wrong characters.
+  do
+    local cma = require('color_my_ascii')
+    cma.setup({ debounce = { min_delay = 60000, max_delay = 60000 } })
+    local buf = H.scratch('markdown', { '```ascii', 'abc', '```' })
+    cma.setup_buffer(buf)
+    api.nvim_buf_set_lines(buf, 1, 2, false, { '+--+' })
+    api.nvim_win_set_cursor(0, { 2, 0 })
+    require('color_my_ascii.commands.fence.yank').run({ 'z', '--ansi' })
+    ok(vim.fn.getreg('z'):find('\27[', 1, true) ~= nil, 'yank --ansi: the new text has its colors')
+
+    api.nvim_buf_set_lines(buf, 1, 2, false, { '+==+' })
+    local out = vim.fn.tempname() .. '.html'
+    require('color_my_ascii.commands.fence.export').run({ out, '--html' })
+    ok(table.concat(vim.fn.readfile(out)):find('<span', 1, true) ~= nil, 'export --html: so has the exported one')
+    vim.fn.delete(out)
+    api.nvim_buf_delete(buf, { force = true })
+    cma.setup({ debounce = { min_delay = 50, max_delay = 1000 } })
+  end
 end

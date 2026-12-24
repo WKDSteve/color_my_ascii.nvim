@@ -153,6 +153,14 @@ function M.modifiable(bufnr)
   return false
 end
 
+--- Paint `bufnr` now. The highlighting follows a change of the text only after a
+--- delay, and what reads it back must not get the colors of the old text.
+---@param bufnr integer
+---@return nil
+function M.repaint(bufnr)
+  require('color_my_ascii').highlight_buffer(bufnr)
+end
+
 --- Explicit `cwd` for a child process spawned on behalf of a buffer (SEC-02:
 --- never let a subprocess implicitly inherit whatever the global editor cwd
 --- happens to be — resolve it from the buffer being acted on instead, so a
