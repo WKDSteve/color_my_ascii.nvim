@@ -95,7 +95,14 @@ local function list_plain(lead)
   end
   local dir = head == '' and '.' or M.expand(head)
   local out = {}
-  for name, kind in vim.fs.dir(dir) do
+  -- Not `vim.fs.dir`: it fills in environment variables, also in the name of a directory.
+  local scan = vim.uv.fs_scandir(dir)
+  local function next_entry()
+    if scan then
+      return vim.uv.fs_scandir_next(scan)
+    end
+  end
+  for name, kind in next_entry do
     local masked = mask_refs(name)
     if masked and name:sub(1, #tail) == tail and (name:sub(1, 1) ~= '.' or tail ~= '') then
       if kind == 'link' then
@@ -116,6 +123,10 @@ local function candidates(lead)
   local out = {}
   for _, found in ipairs(vim.fn.getcompletion(lead, 'file')) do
     local name = mask_refs(found)
+    -- Windows finds the directory `x` as `x.`, too: that is no name that goes on from `$NAME.`
+    if vim.fn.has('win32') == 1 and found:find('[^./\\]%.[/\\]$') then
+      name = nil
+    end
     -- `~/…` was typed as the home directory, any other `~` in front is part of a name.
     if name and name:sub(1, 1) == '~' and lead:sub(1, 1) ~= '~' then
       name = './' .. name
