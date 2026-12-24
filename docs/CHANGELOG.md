@@ -20,9 +20,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - [Migration Guides](#migration-guides)
     - [Migrating from 0.2.0 to 0.3.0](#migrating-from-020-to-030)
   - [Deprecation Warnings](#deprecation-warnings)
-  - [Future Plans](#future-plans)
-    - [Planned for 1.2.0](#planned-for-120)
-    - [Planned for 2.0.0](#planned-for-200)
   - [Contributors](#contributors)
   - [Support](#support)
 
@@ -177,27 +174,6 @@ opts = {
 ## Deprecation Warnings
 
 None currently.
-
----
-
-## Future Plans
-
-### Planned for 1.2.0
-
-- [ ] Treesitter integration for syntax-aware highlighting
-- [ ] Custom language definitions via configuration
-- [ ] Hot-reload of language files
-- [ ] Telescope integration (ASCII block picker)
-- [ ] LSP integration for semantic highlighting
-
----
-
-### Planned for 2.0.0
-
-- [ ] Breaking: Refactor configuration API
-- [ ] Async rendering for large documents
-- [ ] Virtual text annotations
-- [ ] Block folding support
 
 ---
 
