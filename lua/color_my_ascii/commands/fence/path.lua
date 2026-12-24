@@ -77,66 +77,26 @@ local function mask_refs(name)
   return name
 end
 
---- Names in the directory of `lead` that go on like its last part, compared as plain text. For names Neovim's own
---- completion takes for a variable, a home directory or a pattern.
----@internal
----@param lead string
----@return string[]
-local function list_plain(lead)
-  local head, tail = lead:match('^(.*[/\\])([^/\\]*)$')
-  local windows = M.is_windows()
-  if not head or (not windows and lead:match('\\[$%%][^/\\]*$')) then
-    -- The last backslash masks a reference, it is no separator.
-    head, tail = lead:match('^(.*/)([^/]*)$')
-    head, tail = head or '', tail or lead
-  end
-  if not windows then
-    tail = tail:gsub('\\([$%%])', '%1')
-  end
-  local dir = head == '' and '.' or M.expand(head)
-  local out = {}
-  -- Not `vim.fs.dir`: it fills in environment variables, also in the name of a directory.
-  local scan = vim.uv.fs_scandir(dir)
-  local function next_entry()
-    if scan then
-      return vim.uv.fs_scandir_next(scan)
-    end
-  end
-  for name, kind in next_entry do
-    local masked = mask_refs(name)
-    if masked and name:sub(1, #tail) == tail and (name:sub(1, 1) ~= '.' or tail ~= '') then
-      if kind == 'link' then
-        kind = (vim.uv.fs_stat(dir .. '/' .. name) or {}).type
-      end
-      out[#out + 1] = head .. masked .. (kind == 'directory' and '/' or '')
-    end
-  end
-  table.sort(out)
-  return out
-end
-
---- Paths that go on from `lead`, each as `M.expand` reads it.
+--- Paths that go on from `lead`, each as `M.expand` reads it. The directory part stays as typed, the name behind it
+--- is masked. A lib.nvim without `complete_path` offers nothing.
 ---@internal
 ---@param lead string
 ---@return string[]
 local function candidates(lead)
+  local found, complete_path = pcall(require, 'lib.nvim.fs.complete_path')
+  if not found then
+    return {}
+  end
+  local windows = M.is_windows()
+  local head = lead:match(windows and '^.*[/\\]' or '^.*/') or ''
   local out = {}
-  for _, found in ipairs(vim.fn.getcompletion(lead, 'file')) do
-    local name = mask_refs(found)
-    -- Windows finds the directory `x` as `x.`, too: that is no name that goes on from `$NAME.`
-    if vim.fn.has('win32') == 1 and found:find('[^./\\]%.[/\\]$') then
-      name = nil
-    end
-    -- `~/…` was typed as the home directory, any other `~` in front is part of a name.
-    if name and name:sub(1, 1) == '~' and lead:sub(1, 1) ~= '~' then
+  for _, path in ipairs(complete_path(lead, 'file')) do
+    -- Without a directory part `path` is a name, or the directory `~` or a variable stands for.
+    local name = mask_refs(head == '' and path or path:match(windows and '[^/\\]*[/\\]?$' or '[^/]*/?$'))
+    if name and head == '' and name:sub(1, 1) == '~' then
       name = './' .. name
     end
-    out[#out + 1] = name
-  end
-  if #out == 0 and lead:find('[$~%%`%[*?{]') then
-    for _, name in ipairs(list_plain(lead)) do
-      out[#out + 1] = (name:sub(1, 1) == '~' and not lead:find('^~[^/\\]*[/\\]')) and './' .. name or name
-    end
+    out[#out + 1] = name and head .. name
   end
   return out
 end
@@ -173,7 +133,7 @@ function M.complete(arglead, open)
     end
     local full = open.quote .. path
     if full:sub(1, #before) ~= before then
-      -- `$NAME/my d`: Neovim gives the directory back expanded; keep it as typed.
+      -- `~my d`: the `./` put in front does not fit what stays on the command line.
       full = open.quote .. (open.text:match('^.*[/\\]') or '') .. path:match('[^/\\]*[/\\]?$')
     end
     -- A name with that quote in it cannot be written in it.
