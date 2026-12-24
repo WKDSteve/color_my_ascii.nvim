@@ -93,6 +93,48 @@ function M.with_prefix(lines, prefix)
   return out
 end
 
+--- Length of the longest run of `char` that starts one of `lines` (0 if none has
+--- three or more): such a line closes a fence that is not longer.
+---@param lines string[]
+---@param char string '`' or '~'
+---@return integer
+function M.longest_fence(lines, char)
+  local longest = 0
+  for _, line in ipairs(lines) do
+    local run = line:match('^%s*(' .. char:rep(3) .. '+)')
+    longest = math.max(longest, run and #run or 0)
+  end
+  return longest
+end
+
+--- Replace the content rows `[first, last)` of a block by `lines`, putting
+--- `prefix` in front of each. A line of the new text that would close the block
+--- makes both of its fences longer.
+---@param bufnr integer
+---@param first integer 0-indexed, the row below the opening fence
+---@param last integer 0-indexed, the row of the closing fence
+---@param lines string[] Code as `code` returns it
+---@param prefix string
+---@return nil
+function M.set_code(bufnr, first, last, lines, prefix)
+  api.nvim_buf_set_lines(bufnr, first, last, false, M.with_prefix(lines, prefix))
+
+  local open_line = api.nvim_buf_get_lines(bufnr, first - 1, first, false)[1] or ''
+  local char = open_line:match('([`~])%1%1')
+  local need = char and M.longest_fence(lines, char) + 1 or 0
+  if need < 4 then
+    return
+  end
+  for _, row in ipairs({ first - 1, first + #lines }) do
+    local line = api.nvim_buf_get_lines(bufnr, row, row + 1, false)[1] or ''
+    local from, to = line:find(char:rep(3) .. '+')
+    if from and to - from + 1 < need then
+      -- Only the added characters: whole lines would move the anchors of `:Fence open`.
+      api.nvim_buf_set_text(bufnr, row, to, row, to, { char:rep(need - (to - from + 1)) })
+    end
+  end
+end
+
 --- Prefixed notify.
 ---@param msg string
 ---@param level? integer

@@ -52,7 +52,7 @@ function M.sync(tbuf)
     util.notify('not written back: the block is no longer there', vim.log.levels.WARN)
     return
   end
-  api.nvim_buf_set_lines(s.src, srow, erow, false, util.with_prefix(new_lines, s.prefix))
+  util.set_code(s.src, srow, erow, new_lines, s.prefix)
 end
 
 --- Tear down a session: delete the temp file and the region anchors, and take

@@ -95,7 +95,7 @@ function M.run(_argv)
       end
 
       local out = vim.split(res.stdout:gsub('\n$', ''), '\n')
-      api.nvim_buf_set_lines(buf, sp[1], ep[1], false, util.with_prefix(out, prefix))
+      util.set_code(buf, sp[1], ep[1], out, prefix)
       util.notify('formatted ' .. lang .. ' block')
     end)
   end)

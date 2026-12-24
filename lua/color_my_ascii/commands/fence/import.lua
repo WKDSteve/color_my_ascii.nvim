@@ -3,7 +3,6 @@
 --- content (inverse of export; keeps a tangled file and the fence in sync).
 local M = {}
 
-local api = vim.api
 local util = require('color_my_ascii.commands.fence.util')
 local expand_path = require('lib.nvim.cross.fs.expand_path')
 
@@ -33,13 +32,7 @@ function M.run(argv)
     util.notify('failed to read ' .. path .. ': ' .. tostring(lines), vim.log.levels.ERROR)
     return
   end
-  api.nvim_buf_set_lines(
-    buf,
-    block.content_start,
-    block.content_end,
-    false,
-    util.with_prefix(lines, util.prefix(buf, block))
-  )
+  util.set_code(buf, block.content_start, block.content_end, lines, util.prefix(buf, block))
   util.notify(('imported %d line(s) from %s'):format(#lines, vim.fn.fnamemodify(path, ':~:.')))
 end
 
