@@ -153,14 +153,10 @@ return function(H)
   eq(parser.get_byte_offset('äbc', 2), 3, 'byte offset of the 3rd character')
   eq(parser.get_byte_offset('äbc', 3), #'äbc', 'a column past the last character returns the byte length')
 
-  -- ------------------------------------------------------------------- BUG
+  -- --------------------------------------------- columns behind a comment prefix
   --
-  -- comment_ascii strips the buffer's comment prefix from every content line
-  -- before handing the block to the highlighter -- but the highlighter uses
-  -- those stripped strings both as the text to scan AND as the coordinate
-  -- system for the extmark it writes into the *unstripped* buffer line. Every
-  -- highlight inside a `-- ascii` block therefore lands #prefix+1 bytes too far
-  -- left: below, the arrow is at byte 9 of the real line but is painted at 6.
+  -- comment_ascii strips the buffer's comment prefix from every content line. The
+  -- marks belong to the unstripped buffer line, so they start behind the prefix.
 
   config.setup({
     default_text_hl = 'Comment',
@@ -184,10 +180,9 @@ return function(H)
   highlighter.clear_buffer(ca_buf)
   highlighter.highlight_block(ca_buf, ca_blocks[1])
   local ca_marks = H.marks(ca_buf, NS)
-  ok(H.has_mark(ca_marks, 1, 6, 9, 'Todo'), 'BUG: the arrow is highlighted at bytes 6..9 (the "- ┌" run)')
-  ok(not H.has_mark(ca_marks, 1, 9, 12, 'Todo'), 'BUG: and not at bytes 9..12 where it actually is')
-  ok(H.has_mark(ca_marks, 1, 0, 12, 'Comment'), 'BUG: the default text span starts on the comment prefix too')
-  eq(#real_line, 15, 'BUG: and stops 3 bytes short of the line it is supposed to cover')
+  ok(H.has_mark(ca_marks, 1, 9, 12, 'Todo'), 'the arrow is highlighted where it is, at bytes 9..12')
+  ok(not H.has_mark(ca_marks, 1, 6, 9, 'Todo'), 'and not a prefix too far left')
+  ok(H.has_mark(ca_marks, 1, 3, #real_line, 'Comment'), 'the default text span covers the art, not the prefix')
 
   vim.api.nvim_buf_delete(ca_buf, { force = true })
 
