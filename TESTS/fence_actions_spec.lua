@@ -216,6 +216,47 @@ return function(H)
     api.nvim_buf_delete(buf, { force = true })
   end
 
+  -- ---- run / format: a program ended by a signal is a failure ---------------
+  --
+  -- libuv reports it as exit code 0 plus the signal, with the output so far.
+  do
+    require('color_my_ascii.config').setup({
+      fence_format = { formatters = { javascript = { 'cma-killed' } } },
+      fence_run = { runners = { javascript = 'cma-killed' } },
+    })
+    local buf = md_buf()
+    api.nvim_win_set_cursor(0, { 4, 0 })
+    local before = api.nvim_buf_get_lines(buf, 0, -1, false)
+    local system = vim.system
+    vim.system = function(_, _, on_exit) ---@diagnostic disable-line: duplicate-set-field
+      on_exit({ code = 0, signal = 9, stdout = 'half\n', stderr = '' })
+    end
+    local msgs = H.capture_notify(function()
+      require('color_my_ascii.commands.fence.format').run({})
+      vim.wait(50)
+    end)
+    eq(
+      table.concat(api.nvim_buf_get_lines(buf, 0, -1, false), '|'),
+      table.concat(before, '|'),
+      'format: the output of a killed formatter does not replace the block'
+    )
+    ok(vim.inspect(msgs):find('formatter failed: exit 137', 1, true) ~= nil, 'format: a killed formatter is reported')
+
+    local wins = #api.nvim_list_wins()
+    require('color_my_ascii.commands.fence.run').run({})
+    vim.wait(1000, function()
+      return #api.nvim_list_wins() > wins
+    end, 10)
+    vim.system = system
+    local shown = api.nvim_buf_get_lines(0, 0, -1, false)
+    eq(shown[#shown], '[javascript · exit 137]', 'run: a killed program does not show exit 0')
+    if #api.nvim_list_wins() > wins then
+      api.nvim_win_close(0, true)
+    end
+    api.nvim_buf_delete(buf, { force = true })
+    require('color_my_ascii.config').setup({})
+  end
+
   -- ---- run / format: a program that is not installed is a message -----------
   do
     require('color_my_ascii.config').setup({
