@@ -143,6 +143,16 @@ return function(H)
     eq(fence.tokenize([[a\ b\  c]])[2], 'c', 'tok: up to the next plain one')
     eq(fence.tokenize([[a\]])[1], [[a\]], 'tok: a backslash at the end')
     eq(fence_path.expand([[C:\$CMA_UNSET\a]]), [[C:\$CMA_UNSET\a]], 'expand: no mask before a name that is not set')
+    if vim.fn.has('win32') == 1 then
+      vim.env.CMA_NAME = 'me'
+      eq(fence_path.expand([[C:\Users\$CMA_NAME\x.js]]), [[C:\Users\me\x.js]], 'expand: a separator before $NAME')
+      eq(fence_path.expand([[C:\Users\%CMA_NAME%\x.js]]), [[C:\Users\me\x.js]], 'expand: a separator before %NAME%')
+      eq(fence_path.expand([[\\%CMA_NAME%\s\x.js]]), [[\\me\s\x.js]], 'expand: a server in a variable')
+      eq(fence_path.expand([[dir\\$CMA_NAME.js]]), [[dir\$CMA_NAME.js]], 'expand: a mask behind a separator')
+      vim.fn.writefile({ 'x' }, root .. '/mid$CMA_NAME.js')
+      eq(#offered('mid'), 0, 'a $NAME that cannot be masked is not offered as another file')
+      vim.env.CMA_NAME = nil
+    end
     eq(fence_path.expand([[\$CMA_SPEC/$CMA_SPEC]]), '$CMA_SPEC/' .. root .. '/my dir', 'expand: masked and not')
   end
 

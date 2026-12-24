@@ -9,6 +9,7 @@
 local M = {}
 
 local expand_path = require('lib.nvim.cross.fs.expand_path')
+local is_windows = vim.fn.has('win32') == 1
 
 --- The references `expand_path` replaces.
 local REFS = { '%%[%w_]+%%', '%$[%w_]+', '%${[%w_]+}' }
@@ -22,6 +23,19 @@ local function is_set(ref)
   return expand_path(ref) ~= ref
 end
 
+--- Whether a backslash that would stand at `pos` of `text`, before a reference, masks it. On Windows it is the
+--- separator in `C:\Users\%USERNAME%` and in `\\%COMPUTERNAME%\share`: only one at the start of a name can be a mask.
+---@internal
+---@param text string
+---@param pos integer
+---@return boolean
+local function masks(text, pos)
+  if not is_windows or pos == 1 then
+    return true
+  end
+  return text:sub(pos - 1, pos - 1):find('[/\\%s]') ~= nil and not (pos == 2 and text:sub(1, 1) == '\\')
+end
+
 --- `~` and environment variables of a path argument, replaced; a masked reference (`\$NAME`) stays as `$NAME`.
 --- Not vim.fn.expand(), which also runs backtick spans through 'shell' and resolves %/#/<cfile> on this raw,
 --- user-typed text.
@@ -30,8 +44,9 @@ end
 function M.expand(arg)
   local kept = {}
   for _, ref in ipairs(REFS) do
-    arg = arg:gsub('\\(' .. ref .. ')', function(r)
-      if not is_set(r) then
+    local text = arg
+    arg = arg:gsub('()\\(' .. ref .. ')', function(pos, r)
+      if not masks(text, pos) or not is_set(r) then
         return nil
       end
       kept[#kept + 1] = r
@@ -43,15 +58,24 @@ function M.expand(arg)
   end))
 end
 
---- `name`, written so that `M.expand` leaves its references alone.
+--- `name`, written so that `M.expand` leaves its references alone; nil if it cannot be written so (on Windows, a
+--- reference in the middle of a name).
 ---@internal
 ---@param name string
----@return string
+---@return string|nil
 local function mask_refs(name)
   for _, ref in ipairs(REFS) do
-    name = name:gsub(ref, function(r)
-      return is_set(r) and '\\' .. r or nil
+    local text, lost = name, false
+    name = name:gsub('()(' .. ref .. ')', function(pos, r)
+      if not is_set(r) then
+        return nil
+      end
+      lost = lost or not masks(text, pos)
+      return '\\' .. r
     end)
+    if lost then
+      return nil
+    end
   end
   return name
 end
@@ -71,12 +95,22 @@ local function list_plain(lead)
   tail = tail:gsub('\\([$%%])', '%1')
   local dir = head == '' and '.' or M.expand(head)
   local out = {}
-  for name, kind in vim.fs.dir(dir) do
+  -- Not `vim.fs.dir`: it fills in environment variables, also in the name of a directory.
+  local scan = vim.uv.fs_scandir(dir)
+  local function next_entry()
+    if scan then
+      return vim.uv.fs_scandir_next(scan)
+    end
+  end
+  for name, kind in next_entry do
     if name:sub(1, #tail) == tail and (name:sub(1, 1) ~= '.' or tail ~= '') then
       if kind == 'link' then
         kind = (vim.uv.fs_stat(dir .. '/' .. name) or {}).type
       end
-      out[#out + 1] = head .. mask_refs(name) .. (kind == 'directory' and '/' or '')
+      local masked = mask_refs(name)
+      if masked then
+        out[#out + 1] = head .. masked .. (kind == 'directory' and '/' or '')
+      end
     end
   end
   table.sort(out)
@@ -89,10 +123,14 @@ end
 ---@return string[]
 local function candidates(lead)
   local out = {}
-  for _, name in ipairs(vim.fn.getcompletion(lead, 'file')) do
-    name = mask_refs(name)
+  for _, raw in ipairs(vim.fn.getcompletion(lead, 'file')) do
+    local name = mask_refs(raw)
+    -- Windows finds the directory `x` as `x.`, too: no name that goes on from `$NAME.`
+    if is_windows and raw:find('[^./\\]%.[/\\]$') then
+      name = nil
+    end
     -- `~/…` was typed as the home directory, any other `~` in front is part of a name.
-    if name:sub(1, 1) == '~' and lead:sub(1, 1) ~= '~' then
+    if name and name:sub(1, 1) == '~' and lead:sub(1, 1) ~= '~' then
       name = './' .. name
     end
     out[#out + 1] = name
