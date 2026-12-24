@@ -89,7 +89,7 @@ Function names are highlighted with the `Function` highlight group.
 
 ## Interaction with Keywords
 
-If a detected name is also a keyword, the **keyword takes precedence**:
+If a detected name is also a keyword of the block's language (of any language when none is detected), the **keyword takes precedence**:
 ```lua
 function counter()         // "function" = keyword (not detected as function name)
   return function() end    // second "function" also keyword

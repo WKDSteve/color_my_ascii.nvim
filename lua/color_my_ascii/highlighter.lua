@@ -92,18 +92,37 @@ local function called_names(text)
   return out
 end
 
+--- The entry of `word` that colors it as a keyword in a block of `language`, nil if it is none there.
+---@internal
+---@param word string
+---@param language? string Detected language of the block (nil = a keyword of any language counts)
+---@return { language: string, hl: string }|nil
+local function keyword_in(word, language)
+  local entries = config.get_keyword_languages(word)
+  if not entries or not language then
+    return entries and entries[1]
+  end
+  for _, entry in ipairs(entries) do
+    if entry.language == language then
+      return entry
+    end
+  end
+  return nil
+end
+
 --- Detect and highlight function names (heuristic: word followed by '(')
 ---@internal
 ---@param bufnr integer Buffer number
 ---@param line_num integer Line number (0-indexed)
 ---@param line_content string Content of the line
-local function highlight_function_names(bufnr, line_num, line_content)
+---@param detected_language? string Detected language for this block (nil = all languages)
+local function highlight_function_names(bufnr, line_num, line_content, detected_language)
   if not config.is_function_detection_enabled() then
     return
   end
 
   for _, call in ipairs(called_names(line_content)) do
-    if not config.get_keyword_languages(call.name) then
+    if not keyword_in(call.name, detected_language) then
       highlight_range(bufnr, line_num, call.from - 1, call.to, 'Function', 'function', line_content)
     end
   end
@@ -125,21 +144,10 @@ local function highlight_keywords(bufnr, line_num, line_content, detected_langua
   local tokens = distinct_tokens(line_content)
 
   for _, token in ipairs(tokens) do
-    local keyword_langs = config.get_keyword_languages(token)
+    local keyword = keyword_in(token, detected_language)
 
-    if keyword_langs then
-      local hl_group = nil
-
-      if detected_language then
-        for _, lang_info in ipairs(keyword_langs) do
-          if lang_info.language == detected_language then
-            hl_group = lang_info.hl
-            break
-          end
-        end
-      else
-        hl_group = keyword_langs[1].hl
-      end
+    if keyword then
+      local hl_group = keyword.hl
 
       if hl_group then
         local start_pos = 1
@@ -228,7 +236,7 @@ function M.highlight_block(bufnr, block)
     highlight_characters(bufnr, line_num, line_content)
 
     -- Pass 3: Highlight function names (higher priority)
-    highlight_function_names(bufnr, line_num, line_content)
+    highlight_function_names(bufnr, line_num, line_content, detected_language)
 
     -- Pass 4: Highlight keywords (highest priority, will override everything)
     highlight_keywords(bufnr, line_num, line_content, detected_language)
