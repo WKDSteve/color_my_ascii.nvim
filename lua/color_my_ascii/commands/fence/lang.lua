@@ -18,6 +18,9 @@ function M.run(argv)
     util.notify('no fenced block under the cursor', vim.log.levels.WARN)
     return
   end
+  if not util.modifiable(buf) then
+    return
+  end
   local open_line = api.nvim_buf_get_lines(buf, block.open_row, block.open_row + 1, false)[1] or ''
   -- Keep the indent + fence delimiters, replace the info string.
   local delim = open_line:match('^%s*[`~]+')

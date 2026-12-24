@@ -44,6 +44,9 @@ function M.run(_argv)
     util.notify('no fenced block under the cursor', vim.log.levels.WARN)
     return
   end
+  if not util.modifiable(buf) then
+    return
+  end
   local lang = (block.lang or ''):lower()
   local user = (require('color_my_ascii.config').get().fence_format or {}).formatters or {}
   local cmd = user[lang] or FORMATTERS[lang]
@@ -91,6 +94,9 @@ function M.run(_argv)
       local current = table.concat(api.nvim_buf_get_lines(buf, sp[1], ep[1], false), '\n')
       if current ~= before then
         util.notify('formatter result discarded: block content changed while formatting', vim.log.levels.WARN)
+        return
+      end
+      if not util.modifiable(buf) then
         return
       end
 

@@ -12,6 +12,11 @@ function M.ensure_blank_lines()
   local lines = api.nvim_buf_get_lines(bufnr, 0, -1, false)
   local line_count = #lines
 
+  if not vim.bo[bufnr].modifiable then
+    notify.warn("The buffer is not modifiable ('nomodifiable')")
+    return
+  end
+
   if line_count == 0 then
     notify.warn('Empty buffer')
     return

@@ -52,6 +52,9 @@ function M.sync(tbuf)
     util.notify('not written back: the block is no longer there', vim.log.levels.WARN)
     return
   end
+  if not util.modifiable(s.src) then
+    return
+  end
   util.set_code(s.src, srow, erow, new_lines, s.prefix)
 end
 
