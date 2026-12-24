@@ -74,12 +74,14 @@ local function strip_comment(line, prefix)
   return rest, #line - #rest
 end
 
---- Whether a stripped comment line is an opening "ascii" marker.
+--- Whether a stripped comment line is an opening "ascii" marker: the word alone
+--- or with one language, not a sentence that starts with it ("ascii art below").
 ---@internal
 ---@param stripped string
 ---@return boolean
 local function is_open_marker(stripped)
-  return vim.trim(stripped):match('^ascii') ~= nil
+  local rest = vim.trim(stripped):match('^ascii(.*)$')
+  return rest ~= nil and (rest == '' or rest:match('^%s*[%-:]%s*%S+$') ~= nil or rest:match('^%s+%S+$') ~= nil)
 end
 
 --- Whether a stripped comment line is the closing "/ascii" marker.
