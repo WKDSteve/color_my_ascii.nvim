@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - `:Fence open`: every `:w` replaces the block (the second one used to append the whole text again), `:e` / `:e!` no longer empties the split and ends the session, and a block or buffer that is gone is reported.
+- `:Fence open`: `:w` no longer overwrites a block that was changed in the source buffer meanwhile. It warns and leaves the split modified; `:w!` overwrites. The same for a block that is gone, so `:wq` does not drop the text.
 - `:Fence` in list items and quotes: the indent or `> ` in front of every line no longer goes to the interpreter, the formatter, the exported file or the register, and is put back when text returns to the block.
 - `:Fence wrap` / `import` / `format` / `open`: text that holds a fence of its own gets longer fences around it.
 - `:Fence export`: `--replace` after a late answer to the path prompt no longer replaces other lines; the link works with blanks in the path and stays in its list item; an existing file is replaced in one step; `--html` keeps a blank first line.

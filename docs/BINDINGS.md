@@ -173,8 +173,9 @@ Augroup: `ColorMyAsciiBuffer_<bufnr>`.
 | `BufDelete` | — | Cleanup ASCII art highlighting on buffer delete |
 | `BufDelete` | `ColorMyAsciiDebounce` | Cancel any pending debounce timer for the deleted buffer |
 | `BufDelete`, `BufWipeout` | `ColorMyAsciiFenceApiCache` | (created on the first range query, not on `require`) Invalidate the fences-API range-cache entry for the deleted buffer — consumed by other plugins, e.g. markdown.nvim, via `require("color_my_ascii.api.fences")` |
+| `BufWritePre` | `ColorMyAsciiFenceOpen_<tbuf>` (temp scratch buffer) | Stop a `:w` whose text cannot go back into its block (changed in the source without `:w!`, removed, closed) |
 | `BufWritePost` | `ColorMyAsciiFenceOpen_<tbuf>` (temp scratch buffer) | Sync `:Fence open`'s edited content back into the source buffer |
-| `BufWipeout`, `BufDelete`, `BufUnload` (once) | `ColorMyAsciiFenceOpen_<tbuf>` | Clean up `:Fence open`'s temp file/extmarks/session state, and take back the session's autocmds with their records in `lib.nvim` and the group |
+| `BufWipeout`, `BufDelete` (once) | `ColorMyAsciiFenceOpen_<tbuf>` | Clean up `:Fence open`'s temp file/extmarks/session state, and take back the session's autocmds with their records in `lib.nvim` and the group |
 | `CursorMoved` | (no augroup — Telescope wipes the prompt buffer itself on close) | Live-apply the scheme under cursor to all managed buffers during `:ColorMyAscii schemes pick` |
 
 ---
