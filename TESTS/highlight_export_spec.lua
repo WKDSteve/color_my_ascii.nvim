@@ -78,4 +78,21 @@ return function(H)
 
   api.nvim_buf_delete(buf, { force = true })
   require('color_my_ascii.config').setup({})
+
+  -- ---- blank first line, two decorations ------------------------------------
+  do
+    local deco_buf = H.scratch('markdown', { '```ascii', '', 'ab', '```' })
+    local deco_block = require('color_my_ascii.api.fences').list_blocks(deco_buf)[1]
+    vim.api.nvim_set_hl(0, 'CmaTestDeco', { underline = true, strikethrough = true })
+    local ns = vim.api.nvim_create_namespace('ColorMyAscii')
+    vim.api.nvim_buf_clear_namespace(deco_buf, ns, 0, -1)
+    vim.api.nvim_buf_set_extmark(deco_buf, ns, 2, 0, { end_col = 2, hl_group = 'CmaTestDeco' })
+    local export = require('color_my_ascii.highlight_export')
+
+    local html = export.to_html(deco_buf, deco_block)
+    ok(html:find('<pre class="cma-fence">\n\n<span', 1, true) ~= nil, 'html: a blank first line survives behind <pre>')
+    ok(html:find('text-decoration:underline line-through', 1, true) ~= nil, 'html: underlined and struck through')
+    ok(export.to_ansi(deco_buf, deco_block):find('\27[4;9m', 1, true) ~= nil, 'ansi: underlined and struck through')
+    vim.api.nvim_buf_delete(deco_buf, { force = true })
+  end
 end

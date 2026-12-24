@@ -198,11 +198,12 @@ function M.to_html(bufnr, block)
           if attrs.italic then
             decls[#decls + 1] = 'font-style:italic'
           end
-          if attrs.underline then
-            decls[#decls + 1] = 'text-decoration:underline'
-          end
-          if attrs.strikethrough then
-            decls[#decls + 1] = 'text-decoration:line-through'
+          -- one declaration: a second `text-decoration` would replace the first
+          if attrs.underline or attrs.strikethrough then
+            decls[#decls + 1] = 'text-decoration:'
+              .. (attrs.underline and 'underline' or '')
+              .. (attrs.underline and attrs.strikethrough and ' ' or '')
+              .. (attrs.strikethrough and 'line-through' or '')
           end
           if #decls > 0 then
             css_rules[#css_rules + 1] = string.format('.cma-%s{%s}', token, table.concat(decls, ';'))
@@ -216,6 +217,13 @@ function M.to_html(bufnr, block)
     body_lines[#body_lines + 1] = table.concat(parts)
   end
 
+  -- HTML drops a line break right behind <pre>: without a second one, a block
+  -- that starts with a blank line loses it.
+  local body = table.concat(body_lines, '\n')
+  if body:sub(1, 1) == '\n' then
+    body = '\n' .. body
+  end
+
   return table.concat({
     '<!DOCTYPE html>',
     '<html>',
@@ -227,7 +235,7 @@ function M.to_html(bufnr, block)
     '</style>',
     '</head>',
     '<body>',
-    '<pre class="cma-fence">' .. table.concat(body_lines, '\n') .. '</pre>',
+    '<pre class="cma-fence">' .. body .. '</pre>',
     '</body>',
     '</html>',
   }, '\n')
@@ -258,6 +266,9 @@ function M.to_ansi(bufnr, block)
         end
         if attrs.underline then
           codes[#codes + 1] = '4'
+        end
+        if attrs.strikethrough then
+          codes[#codes + 1] = '9'
         end
         if attrs.fg then
           local r, g, b = int_to_rgb(attrs.fg)
