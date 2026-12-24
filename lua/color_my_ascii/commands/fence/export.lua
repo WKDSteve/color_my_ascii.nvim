@@ -63,8 +63,21 @@ local function replace_block_with_ref(bufnr, block, path)
   local name = vim.fn.fnamemodify(path, ':t')
   local rel = relpath(path, base)
   local fmt = cfg().replace_format or '[%s](%s)'
-  local ref = fmt:format(name, rel)
-  api.nvim_buf_set_lines(bufnr, block.open_row, block.close_row + 1, false, { ref })
+  -- A link target ends at the first blank or unbalanced parenthesis unless it stands in <>.
+  if fmt:find('](%s)', 1, true) and rel:find('[%s()]') then
+    rel = '<' .. rel .. '>'
+  end
+  local done, ref = pcall(string.format, fmt, name, rel)
+  if not done then
+    util.notify('fence_export.replace_format: ' .. ref .. ' (the block was not replaced)', vim.log.levels.ERROR)
+    return
+  end
+  -- What stands before the fence is not part of the block: the list marker, the quote, the indent.
+  local open_line = api.nvim_buf_get_lines(bufnr, block.open_row, block.open_row + 1, false)[1] or ''
+  local lead = open_line:match('^(.-)```') or open_line:match('^(.-)~~~') or ''
+  local lines = util.with_prefix(vim.split(ref, '\n', { plain = true }), util.prefix(bufnr, block))
+  lines[1] = lead .. lines[1]:sub(#lead + 1)
+  api.nvim_buf_set_lines(bufnr, block.open_row, block.close_row + 1, false, lines)
 end
 
 --- Yes/No confirm through lib.nvim's shared dialog (`dialog.yesno`: "No" is first and focused, `n`/`y` are keys; a native

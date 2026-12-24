@@ -49,5 +49,29 @@ return function(H)
   eq(text(buf), '```lua|a|```', 'nomodifiable: the block stays')
   ok(H.notified(msgs, 'not modifiable'), 'nomodifiable: the user is told that it was not replaced')
 
+  -- ---- the link --------------------------------------------------------------
+  local function link(lines, row, file, fmt)
+    require('color_my_ascii.config').setup({ fence_export = { replace_format = fmt } })
+    buf = doc(lines, row)
+    api.nvim_buf_set_name(buf, dir .. '/doc.md')
+    msgs = H.capture_notify(function()
+      run({ dir .. '/' .. file, '--replace' })
+    end)
+    local got = text(buf)
+    api.nvim_buf_delete(buf, { force = true })
+    return got
+  end
+  local BLOCK = { '```lua', 'a', '```' }
+  eq(link(BLOCK, 2, 'plain.lua'), '[plain.lua](./plain.lua)', 'link: a plain path as it is')
+  eq(link(BLOCK, 2, 'my file.lua'), '[my file.lua](<./my file.lua>)', 'link: a path with a blank stays one target')
+  eq(link(BLOCK, 2, 'a (1.lua'), '[a (1.lua](<./a (1.lua>)', 'link: so does one with a parenthesis')
+  eq(link(BLOCK, 2, 'x y.lua', '%s -> %s'), 'x y.lua -> ./x y.lua', 'link: another format gets the bare path')
+  eq(link(BLOCK, 2, 'two.lua', '%s:\n%s'), 'two.lua:|./two.lua', 'link: a format with a line break')
+  eq(link({ '- i', '', '  ```lua', '  a', '  ```' }, 4, 'l.lua'), '- i||  [l.lua](./l.lua)', 'link: stays in the item')
+
+  eq(link(BLOCK, 2, 'bad.lua', '%d %s'), '```lua|a|```', 'link: a broken format leaves the block')
+  ok(H.notified(msgs, 'replace_format'), 'link: and is reported')
+  require('color_my_ascii.config').setup({})
+
   vim.fn.delete(dir, 'rf')
 end
