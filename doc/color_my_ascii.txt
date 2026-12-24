@@ -792,7 +792,9 @@ Fence Management~
         Edit the block in a real split buffer with the correct filetype (so the
         language server and formatters attach), writing changes back into the
         fence on :w. The interior is anchored with extmarks; the temp file is
-        removed when its buffer is wiped.
+        removed when its buffer is wiped. If the block was changed in the
+        source buffer meanwhile, :w warns and saves nothing; :w! overwrites
+        the block. If the block is gone, `:w other.txt` still saves the text.
 
     :Fence run
         Run the block with its language's interpreter and show stdout/stderr in
