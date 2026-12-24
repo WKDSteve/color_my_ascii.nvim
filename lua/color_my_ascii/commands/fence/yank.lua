@@ -32,7 +32,7 @@ function M.run(argv)
     text = require('color_my_ascii.highlight_export').to_ansi(buf, block)
     count = #util.content(buf, block)
   else
-    local content = util.content(buf, block)
+    local content = util.code(buf, block)
     text = table.concat(content, '\n')
     count = #content
   end

@@ -19,7 +19,7 @@ local ns = api.nvim_create_namespace('ColorMyAsciiFenceOpen')
 --- Active edit sessions, keyed by the temp buffer number. `group`/`ids` are the
 --- session's augroup and the id of every autocmd made through the wrapper, so
 --- `cleanup` can take back their records too.
----@type table<integer, { src: integer, start_id: integer, end_id: integer, tmpfile: string, group?: integer, ids?: integer[] }>
+---@type table<integer, { src: integer, start_id: integer, end_id: integer, tmpfile: string, prefix: string, group?: integer, ids?: integer[] }>
 local sessions = {}
 
 --- Whether `row` of `buf` still holds a fence delimiter (behind a quote or list marker, too).
@@ -52,7 +52,7 @@ function M.sync(tbuf)
     util.notify('not written back: the block is no longer there', vim.log.levels.WARN)
     return
   end
-  api.nvim_buf_set_lines(s.src, srow, erow, false, new_lines)
+  api.nvim_buf_set_lines(s.src, srow, erow, false, util.with_prefix(new_lines, s.prefix))
 end
 
 --- Tear down a session: delete the temp file and the region anchors, and take
@@ -105,7 +105,7 @@ function M.run(argv)
     end
   end
 
-  local content = util.content(buf, block)
+  local content, prefix = util.code(buf, block)
   local lang = block.lang or ''
 
   -- Anchor the interior [content_start, content_end) in the source buffer. The
@@ -127,7 +127,7 @@ function M.run(argv)
     end)
   end
 
-  sessions[tbuf] = { src = buf, start_id = start_id, end_id = end_id, tmpfile = tmp }
+  sessions[tbuf] = { src = buf, start_id = start_id, end_id = end_id, tmpfile = tmp, prefix = prefix }
 
   -- `group()` rather than `augroup.create.clear()`: clearing through the
   -- module drops the previous session's records along with its autocmds, so

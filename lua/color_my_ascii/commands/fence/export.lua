@@ -219,7 +219,7 @@ function M.run(argv)
     local html = require('color_my_ascii.highlight_export').to_html(bufnr, block)
     content = vim.split(html, '\n', { plain = true })
   else
-    content = api.nvim_buf_get_lines(bufnr, block.content_start, block.content_end, false)
+    content = util.code(bufnr, block)
   end
 
   if path then
