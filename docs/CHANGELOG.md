@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- `default_text_hl`: the first character of a line keeps its own color. The muted text could be drawn over it, for example over the left edge of a box in the schemes that dim the text.
 - `:Fence open`: every `:w` replaces the block (the second one used to append the whole text again), `:e` / `:e!` no longer empties the split and ends the session, and a block or buffer that is gone is reported.
 - `:Fence open`: `:w` no longer overwrites a block that was changed in the source buffer meanwhile. It warns and leaves the split modified; `:w!` overwrites. The same for a block that is gone, so `:wq` does not drop the text.
 - `:Fence` in list items and quotes: the indent or `> ` in front of every line no longer goes to the interpreter, the formatter, the exported file or the register, and is put back when text returns to the block.

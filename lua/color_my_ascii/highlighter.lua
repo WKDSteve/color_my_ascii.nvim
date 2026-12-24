@@ -28,6 +28,11 @@ function M.clear_buffer(bufnr)
   buffer_extmarks[bufnr] = nil
 end
 
+--- Extmark priorities. Neovim does not draw marks of one start and one priority in the order they were set, so what is
+--- meant to lie below the rest needs a lower one: the muted text would hide the first character of a line otherwise.
+--- Both stay above the fence backgrounds (80 and 90, fence_hl).
+local PRIORITY, PRIORITY_DEFAULT = 100, 95
+
 --- Apply highlighting to a single character range.
 --- Takes the line's content from the caller instead of re-fetching it via the API,
 --- since callers already hold it (from block.lines / inline.content) and this function
@@ -43,7 +48,8 @@ end
 local function highlight_range(bufnr, line, col_start, col_end, hl_group, context, line_content)
   local cfg = config.get()
 
-  local ok, id, err = safe_api.set_extmark(bufnr, namespace, line, col_start, col_end, hl_group, line_content, 100)
+  local priority = context == 'default' and PRIORITY_DEFAULT or PRIORITY
+  local ok, id, err = safe_api.set_extmark(bufnr, namespace, line, col_start, col_end, hl_group, line_content, priority)
 
   if ok then
     buffer_extmarks[bufnr] = buffer_extmarks[bufnr] or {}

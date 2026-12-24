@@ -68,6 +68,20 @@ return function(H)
   ok(H.has_mark(marks, 1, 0, 3, config.get().default_text_hl), 'and that group is what gets applied')
   vim.api.nvim_buf_delete(buf, { force = true })
 
+  -- Neovim draws marks of one start and one priority in no promised order, so the text below needs a lower priority
+  -- than the character that starts the line with it.
+  config.setup({ default_text_hl = 'Comment', overrides = { ['+'] = 'ErrorMsg' }, treesitter = NO_TS })
+  buf = select(2, paint({ '```ascii', '+ab', '```', '`+ab`' }))
+  highlighter.highlight_inline_codes(buf)
+  local priority = {}
+  for _, m in ipairs(vim.api.nvim_buf_get_extmarks(buf, vim.api.nvim_create_namespace(NS), 0, -1, { details = true })) do
+    priority[m[2]] = priority[m[2]] or {}
+    priority[m[2]][m[4].hl_group] = m[4].priority
+  end
+  ok(priority[1].Comment < priority[1].ErrorMsg, 'the default text lies below the characters of a block')
+  ok(priority[3].Comment < priority[3].ErrorMsg, 'and of inline code')
+  vim.api.nvim_buf_delete(buf, { force = true })
+
   -- ------------------------------------------------------ pass 2: characters
 
   config.setup({
