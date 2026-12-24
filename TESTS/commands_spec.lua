@@ -220,6 +220,88 @@ return function(H)
 
   config.setup({})
 
+  -- The picker, on a telescope that only knows what the plugin takes from it: Telescope moves its selection without
+  -- moving a cursor (no CursorMoved), and closes through `picker.close_windows`. The real one is in the sheet
+  -- cma.schemes-pick.
+  do
+    local entries, selected, on_enter
+    local picker
+    local stubs = {
+      ['telescope'] = {},
+      ['telescope.config'] = { values = { generic_sorter = function() end } },
+      ['telescope.finders'] = {
+        new_table = function(spec)
+          entries = spec.results
+        end,
+      },
+      ['telescope.actions'] = {
+        select_default = {
+          replace = function(_, fn)
+            on_enter = fn
+          end,
+        },
+        close = function()
+          picker.close_windows({})
+        end,
+      },
+      ['telescope.actions.state'] = {
+        get_selected_entry = function()
+          return selected
+        end,
+      },
+      ['telescope.pickers'] = {
+        new = function(_, opts)
+          picker = {
+            set_selection = function(_, row)
+              selected = entries[row]
+            end,
+            close_windows = function() end,
+            find = function()
+              opts.attach_mappings(0)
+            end,
+          }
+          return picker
+        end,
+      },
+    }
+    local function row_of(name)
+      for i, entry in ipairs(entries) do
+        if entry.value == name then
+          return i
+        end
+      end
+    end
+
+    H.with_modules(stubs, function()
+      local plugin = require('color_my_ascii')
+      plugin.setup({ scheme = 'default', comment_ascii = { enable = true } })
+
+      schemes.telescope_picker()
+      picker:set_selection(row_of('nord'))
+      eq(config.last_opts().scheme, 'nord', 'the selected scheme shows while the picker is open')
+      picker:set_selection(row_of('matrix'))
+      eq(config.last_opts().scheme, 'matrix', 'and follows the selection')
+      picker.close_windows({})
+      eq(config.last_opts().scheme, 'default', 'closing without a choice brings back the scheme from before')
+
+      seen = H.capture_notify(function()
+        schemes.telescope_picker()
+        picker:set_selection(row_of('nord'))
+        on_enter()
+      end)
+      eq(config.last_opts().scheme, 'nord', 'the chosen scheme is applied')
+      eq(config.get().comment_ascii.enable, true, "on top of the user's own options")
+      ok(H.notified(seen, 'Applied scheme: nord'), 'and named')
+
+      schemes.telescope_picker()
+      picker:set_selection(row_of('matrix'))
+      picker.close_windows({})
+      schemes.switch_scheme('default')
+      eq(config.get().overrides['┌'], nil, 'after a cancelled preview a switch leaves nothing of the scheme before')
+    end)
+    config.setup({})
+  end
+
   -- ------------------------------------------------------- fence helpers
 
   local util = require('color_my_ascii.commands.fence.util')
