@@ -52,4 +52,19 @@ return function(H)
     ok(text(src):find('```lua|after undo|```|y', 1, true) ~= nil, 'a write after an undo in the source: ' .. text(src))
     done(src, tbuf)
   end
+
+  -- ---- :e! in the split takes the last written text and keeps the session --
+  do
+    local src, tbuf = session()
+    local file = api.nvim_buf_get_name(tbuf)
+    api.nvim_buf_set_lines(tbuf, 0, -1, false, { 'dropped' })
+    vim.cmd('silent edit!')
+    eq(text(tbuf), 'a', ':e! brings the block text back')
+    eq(vim.fn.filereadable(file), 1, ':e! does not delete the file')
+    api.nvim_buf_set_lines(tbuf, 0, -1, false, { 'b' })
+    vim.cmd('silent write')
+    eq(text(src), 'x|```lua|b|```|y', ':w after :e! still writes back')
+    done(src, tbuf)
+    eq(vim.fn.filereadable(file), 0, 'the file goes with the buffer')
+  end
 end
