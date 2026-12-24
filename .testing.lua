@@ -27,6 +27,8 @@ return {
   -- sheets_spec.lua runs every test sheet in a child editor of its own (`nvim`); the child works on a copy of the
   -- plugin (TESTS/sheets/minit.lua), so nothing is written into the checkout.
   guard_allow = { spawn = { 'nvim' } },
+  -- where the sheets find a plugin that is no dependency (TESTS/sheets/_plugins.lua); without it they are a skip
+  env_allow = { 'MARKDOWN_NVIM_DIR', 'TELESCOPE_NVIM_DIR' },
   timeouts = { case_ms = 30000, file_ms = 300000 },
   -- gated: a failed conformance check makes `scripts/test.sh conformance` exit 1 (docs/CONFORMANCE.md of testing.nvim)
   conformance = { gate = true },

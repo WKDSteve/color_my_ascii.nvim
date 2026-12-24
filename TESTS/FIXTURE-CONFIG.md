@@ -130,7 +130,7 @@ Debug commands:
   :DebugInlineCode  - Show inline code parsing
   :DebugBrackets    - Show bracket highlighting
   :DebugFences      - Check fence matching
-  :ColorMyAsciiDebug - Show plugin status
+  :ColorMyAscii debug - Show plugin status
 ]])
 ```
 
@@ -217,66 +217,70 @@ require('color_my_ascii').setup({
 
 ## Testing Checklist
 
+The sheets go through this list on the drawn screen: [`cma-fixture`](./sheets/cma-fixture.sheet.lua) with the default
+options, [`cma-fixture-config`](./sheets/cma-fixture-config.sheet.lua) with the configurations above, run as they stand
+here.
+
 ### Basic Functionality
 
-- [ ] ASCII blocks are detected
-- [ ] Box-drawing characters highlighted
-- [ ] Arrows highlighted
-- [ ] Symbols highlighted
-- [ ] Operators highlighted
+- ASCII blocks are detected
+- Box-drawing characters highlighted
+- Arrows highlighted
+- Symbols highlighted
+- Operators highlighted
 
 ---
 
 ### Keywords
 
-- [ ] Language-specific keywords highlighted
-- [ ] Explicit language (`ascii-c`) works
-- [ ] Auto-detection works
-- [ ] Multiple languages in one block
+- Language-specific keywords highlighted
+- Explicit language (`ascii-c`) works
+- Auto-detection works
+- Multiple languages in one block
 
 ---
 
 ### Function Detection
 
-- [ ] Function names detected: `func()`
-- [ ] Methods detected: `obj.method()`
-- [ ] No false positives on keywords
+- Function names detected: `func()`
+- Methods detected: `obj.method()`
+- No false positives on keywords
 
 ---
 
 ### Bracket Highlighting
 
-- [ ] Parentheses highlighted: `()`
-- [ ] Square brackets highlighted: `[]`
-- [ ] Curly braces highlighted: `{}`
-- [ ] Priority: Overrides > Groups > Feature
+- Parentheses highlighted: `()`
+- Square brackets highlighted: `[]`
+- Curly braces highlighted: `{}`
+- Priority: Overrides > Groups > Feature
 
 ---
 
 ### Inline Code
 
-- [ ] Keywords highlighted in `` `code` ``
-- [ ] Symbols highlighted in inline code
-- [ ] Function names in inline code
-- [ ] No highlighting outside backticks
+- Keywords highlighted in `` `code` ``
+- Symbols highlighted in inline code
+- Function names in inline code
+- No highlighting outside backticks
 
 ---
 
 ### Empty Fences
 
-- [ ] Empty fences treated as ASCII (if enabled)
-- [ ] Non-ASCII blocks ignored correctly
-- [ ] No false highlighting outside blocks
+- Empty fences treated as ASCII (if enabled)
+- Non-ASCII blocks ignored correctly
+- No false highlighting outside blocks
 
 ---
 
 ### Edge Cases
 
-- [ ] Nested fences (non-ASCII in ASCII)
-- [ ] Unclosed blocks warning
-- [ ] Very long lines
-- [ ] Unicode characters
-- [ ] Empty blocks
+- Nested fences (non-ASCII in ASCII)
+- Unclosed blocks warning
+- Very long lines
+- Unicode characters
+- Empty blocks
 
 ---
 
@@ -296,18 +300,17 @@ print(string.format("Highlighting took %.2f ms", elapsed))
 
 ```
 === color_my_ascii.nvim Debug Info ===
-Languages loaded: 10
-  bash, c, cpp, go, llvm, lua, python, rust, typescript, zig
+Languages loaded: 31
+  bash, c, clojure, cpp, csharp, css, ...
 Groups loaded: 5
   arrows, blocks, box_drawing, operators, symbols
-Character lookup entries: 150+
-Keyword lookup entries: 600+
-Language detection: true
-Keywords enabled: true
-Function names enabled: true
-Bracket highlighting enabled: true
-Inline code enabled: true
-Empty fence as ASCII: true
+Features:
+  Language detection: true
+  Keywords enabled: true
+  Function names enabled: true
+  Bracket highlighting enabled: true
+  Inline code enabled: true
+  Empty fence as ASCII: true
 ```
 
 ---

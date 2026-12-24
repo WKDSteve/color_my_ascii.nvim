@@ -1,6 +1,6 @@
 # TESTS
 
-The headless suite for color_my_ascii.nvim, plus the two hand-driven fixtures.
+The headless suite for color_my_ascii.nvim, plus the fixtures to look at in an editor.
 
 ## Table of content
 
@@ -116,7 +116,7 @@ have been spawned, plus each branch of the completion callback:
 |---|---|---|
 | `:Fence run` → interpreter | `vim.system` (a field on `vim`, resolved at call time) | `commands_spec` |
 | `:Fence format` → formatter | `vim.system` | `commands_spec` |
-| `schemes pick` → telescope | `pcall(require, 'telescope')` fails; the "not installed" branch is the one under test | `commands_spec`, `bindings_spec` |
+| `schemes pick` → telescope | `pcall(require, 'telescope')` fails, and a stub of the parts the picker uses | `commands_spec`, `bindings_spec` |
 | `integrations/menu` → `ui.contextmenu` | `package.loaded['ui.contextmenu']` replaced before the module is required | `health_menu_spec` |
 | treesitter block detection | `package.loaded['color_my_ascii.parser_ts']` replaced with an "unavailable" and a "raises" double | `parser_spec` |
 | treesitter syntax highlighting | the real, bundled `lua` grammar — gated on `vim.treesitter.language.add('lua')` | `highlighter_spec` |
@@ -176,8 +176,9 @@ Temp files are `vim.fn.tempname()` and are deleted again.
 Every module under `lua/` has a spec, except for the deliberate omissions
 below. What is *not* attempted anywhere, by design:
 
-- **Rendering.** What an extmark looks like on screen is Neovim's business; the
-  specs assert the extmark.
+- **Rendering, in the specs.** They assert the extmark. The sheets under
+  `sheets/` read the drawn screen: `cma-fixture`, `cma-fixture-config`,
+  `cma-fence-highlight` and `cma-toggle`.
 - **`---@meta` type modules.** `@types.lua` and `debug/@types.lua` hold
   annotations and no runtime code. Only "requiring them does not raise" is
   asserted, which is what keeps a syntax error in them from surfacing solely in
@@ -192,10 +193,11 @@ below. What is *not* attempted anywhere, by design:
 - **Real subprocesses.** `:Fence run` and `:Fence format` are covered up to and
   including the argv and every callback branch; the interpreter and the
   formatter themselves are not run.
-- **Picker plumbing.** `commands/schemes.telescope_picker` past its
-  "telescope not installed" guard. telescope.nvim is neither a dependency nor a
-  CI checkout, and the entry shape it would build is pure data assembly around
-  a backend that is not there.
+- **telescope.nvim and markdown.nvim in CI.** Neither is a dependency nor a CI
+  checkout. `commands_spec` drives `schemes pick` on a stub; the sheets
+  `cma-schemes-pick` and `cma-scoped-fence` use the real plugins and are a
+  reported skip without them (`sheets/_plugins.lua` looks in `$<NAME>_DIR`,
+  `.deps/`, beside the checkout and where lazy.nvim installs).
 - **`ui.nvim`'s own behaviour.** `integrations/menu.lua` is covered against a
   stubbed `ui.contextmenu`: what is pinned is the entries this plugin
   contributes and their enabled/disabled gating, not how ui.nvim renders them.
@@ -271,9 +273,11 @@ pins the converted byte offsets instead of the crash.
 
 ## The manual fixtures
 
-Unrelated to the headless suite, and not run by it:
+To open and look at; the sheets walk through all of it, so nothing here has to
+be checked by hand:
 
-- [`FIXTURE.md`](./FIXTURE.md) — a markdown file that exercises every feature by
-  hand, with [`FIXTURE-CONFIG.md`](./FIXTURE-CONFIG.md) to turn them all on.
+- [`FIXTURE.md`](./FIXTURE.md) — a markdown file that exercises every feature,
+  with [`FIXTURE-CONFIG.md`](./FIXTURE-CONFIG.md) for the options
+  (`cma-fixture`, `cma-fixture-config`).
 - [`ScopedFence.md`](./ScopedFence.md) — the fenced-scope feature as a
-  walkthrough.
+  walkthrough (`cma-scoped-fence`, `cma-fence-highlight`).

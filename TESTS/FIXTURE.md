@@ -259,13 +259,13 @@ After opening this file in Neovim:
 
 ```vim
 " show plugin information
-:ColorMyAsciiDebug
+:ColorMyAscii debug
 
 " force highlighting by hand
 :ColorMyAscii
 
 " switch the plugin on/off
-:ColorMyAsciiToggle
+:ColorMyAscii toggle
 
 " run the health check
 :checkhealth color_my_ascii
@@ -275,18 +275,17 @@ After opening this file in Neovim:
 
 ```
 === color_my_ascii.nvim Debug Info ===
-Languages loaded: 10
-  bash, c, cpp, go, llvm, lua, python, rust, typescript, zig
+Languages loaded: 31
+  bash, c, clojure, cpp, csharp, css, ...
 Groups loaded: 5
   arrows, blocks, box_drawing, operators, symbols
-Character lookup entries: 150+
-Keyword lookup entries: 600+
-Language detection: true
-Keywords enabled: true
-Function names enabled: false
-Bracket highlighting enabled: false
-Inline code enabled: false
-Empty fence as ASCII: false
+Features:
+  Language detection: true
+  Keywords enabled: true
+  Function names enabled: true
+  Bracket highlighting enabled: true
+  Inline code enabled: true
+  Empty fence as ASCII: true
 ```
 
 ## Feature matrix
@@ -297,9 +296,9 @@ Empty fence as ASCII: false
 | language keywords | ✓ | Test 2, 3 |
 | arrows/symbols | ✓ | Test 4 |
 | operators | ✓ | Test 5, 8 |
-| empty fences | ✗ | Test 6 |
-| inline code | ✗ | Test 7 |
-| function names | ✗ | Test 9 |
-| brackets | ✗ | Test 8 |
+| empty fences | ✓ | Test 6 |
+| inline code | ✓ | Test 7 |
+| function names | ✓ | Test 9 |
+| brackets | ✓ | Test 8 |
 | custom highlights | ✗ | Test 11 |
 | default text HL | ✗ | Test 11 |
