@@ -124,5 +124,22 @@ return function(H)
   eq(bytes(), 'new 1\nnew 2\n', 'overwrite: the new text, with one line end at the end')
   eq(#vim.fn.readdir(dir), #vim.fn.glob(dir .. '/*.lua', false, true), 'overwrite: no temp file is left')
 
+  -- ---- overwriting a file that cannot be replaced, only written ------------
+  vim.fn.writefile({ 'the old text' }, target)
+  local mutate = require('lib.nvim.cross.fs.mutate')
+  local rename_file = mutate.rename_file
+  mutate.rename_file = function()
+    return false, 'EPERM: operation not permitted'
+  end
+  overwrite()
+  mutate.rename_file = rename_file
+  eq(bytes(), 'new 1\nnew 2\n', 'held open by another program: written all the same')
+
+  vim.fn.writefile({ 'the old text' }, target)
+  if vim.uv.fs_link(target, dir .. '/second.lua') then
+    overwrite()
+    eq(vim.fn.readfile(dir .. '/second.lua')[1], 'new 1', 'a file with a second name: both show the new text')
+  end
+
   vim.fn.delete(dir, 'rf')
 end

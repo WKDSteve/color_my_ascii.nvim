@@ -131,14 +131,14 @@ local function write_content(bufnr, block, content, path, flags)
   local text = table.concat(content, '\n')
   local ok, err
   local stat = vim.uv.fs_stat(path)
-  if stat and stat.type == 'file' and vim.fn.filewritable(path) == 1 then
+  if stat and stat.type == 'file' and stat.nlink < 2 and vim.fn.filewritable(path) == 1 then
     -- An existing file is replaced in one step: a full disk or a crash leaves the old one, not a cut one. A
-    -- write-protected file goes the other way and is refused there.
-    if text ~= '' and text:sub(-1) ~= '\n' then
-      text = text .. '\n'
-    end
-    ok, err = require('lib.nvim.fs.write.atomic')(path, text)
-  else
+    -- write-protected file goes the other way and is refused there, and one with several names keeps them.
+    local ended = (text == '' or text:sub(-1) == '\n') and text or text .. '\n'
+    ok, err = require('lib.nvim.fs.write.atomic')(path, ended)
+  end
+  -- Windows does not let go of a file another program holds open, but it can be written.
+  if not ok and (not err or vim.startswith(err, 'rename failed')) then
     -- mkdir -p, a trailing newline if there is none
     ok, err = require('lib.nvim.fs.write.to_file')(path, text)
   end
