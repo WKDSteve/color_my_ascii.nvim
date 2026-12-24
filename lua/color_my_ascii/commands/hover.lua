@@ -22,8 +22,8 @@ local api = vim.api
 local namespace = api.nvim_create_namespace('ColorMyAscii')
 
 --- The `hl_group` color_my_ascii's own extmarks have painted at an exact
---- buffer position, if any. Same-priority extmarks paint in insertion order,
---- so the last one covering `col` is what's actually visible.
+--- buffer position, if any: of the marks covering `col` the one with the highest
+--- priority, and of several the last one.
 ---@param bufnr integer
 ---@param row integer 0-indexed
 ---@param col integer 0-indexed byte column
@@ -34,13 +34,14 @@ local function applied_hl_at(bufnr, row, col)
     return nil
   end
   local found = nil
+  require('color_my_ascii.highlight_export').sort_by_paint_order(marks)
   for _, m in ipairs(marks) do
     local mcol, details = m[3], m[4]
     local hl_group = details and details.hl_group
     if details and hl_group then
       local end_col = details.end_col or (mcol + 1)
       if col >= mcol and col < end_col then
-        found = hl_group -- later (higher id) mark wins, matching paint order
+        found = hl_group -- the marks are in paint order, the last one is on top
       end
     end
   end
