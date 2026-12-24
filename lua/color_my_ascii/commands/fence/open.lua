@@ -22,21 +22,34 @@ local ns = api.nvim_create_namespace('ColorMyAsciiFenceOpen')
 ---@type table<integer, { src: integer, start_id: integer, end_id: integer, tmpfile: string, group?: integer, ids?: integer[] }>
 local sessions = {}
 
+--- Whether `row` of `buf` still holds a fence delimiter (behind a quote or list marker, too).
+---@internal
+---@param buf integer
+---@param row integer 0-indexed
+---@return boolean
+local function is_fence(buf, row)
+  local line = row >= 0 and api.nvim_buf_get_lines(buf, row, row + 1, false)[1] or ''
+  return line:find('```', 1, true) ~= nil or line:find('~~~', 1, true) ~= nil
+end
+
 --- Sync the temp buffer's content back into the source fence.
 ---@param tbuf integer
 function M.sync(tbuf)
   local s = sessions[tbuf]
-  if not s or not api.nvim_buf_is_valid(s.src) then
+  if not s then
+    return
+  end
+  if not api.nvim_buf_is_loaded(s.src) then
+    util.notify('not written back: the buffer of the block is closed', vim.log.levels.WARN)
     return
   end
   local new_lines = api.nvim_buf_get_lines(tbuf, 0, -1, false)
   local sp = api.nvim_buf_get_extmark_by_id(s.src, ns, s.start_id, {})
   local ep = api.nvim_buf_get_extmark_by_id(s.src, ns, s.end_id, {})
-  if not sp[1] or not ep[1] then
-    return
-  end
   local srow, erow = sp[1], ep[1]
-  if erow < srow then
+  if not (srow and erow and erow >= srow and is_fence(s.src, srow - 1) and is_fence(s.src, erow)) then
+    -- The block was removed meanwhile: its place now holds other text.
+    util.notify('not written back: the block is no longer there', vim.log.levels.WARN)
     return
   end
   api.nvim_buf_set_lines(s.src, srow, erow, false, new_lines)
