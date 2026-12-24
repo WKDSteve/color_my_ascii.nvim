@@ -45,6 +45,15 @@ local function apply_scheme(scheme_tbl, name)
   require('color_my_ascii').setup(merged)
 end
 
+--- Paint every managed buffer again, with the configuration now in force.
+---@internal
+local function rehighlight()
+  local state = require('color_my_ascii').get_state()
+  for bufnr, _ in pairs(state.buffers) do
+    require('color_my_ascii').highlight_buffer(bufnr)
+  end
+end
+
 --- List all available schemes
 function M.list_schemes()
   local lines = {}
@@ -116,11 +125,7 @@ function M.switch_scheme(name)
   -- Apply scheme
   apply_scheme(scheme, name)
 
-  -- Re-highlight all buffers
-  local state = require('color_my_ascii').get_state()
-  for bufnr, _ in pairs(state.buffers) do
-    require('color_my_ascii').highlight_buffer(bufnr)
-  end
+  rehighlight()
 
   notify.info(string.format('Switched to scheme: %s', name))
 end
@@ -167,62 +172,72 @@ function M.telescope_picker()
     }
   end
 
-  pickers
-    .new({}, {
-      prompt_title = 'Color Schemes',
-      finder = finders.new_table({
-        results = entries,
-        entry_maker = function(entry)
-          return entry
-        end,
-      }),
-      sorter = conf.generic_sorter({}),
-      attach_mappings = function(prompt_bufnr, _)
-        -- Preview on cursor move, guarded by "same selection as last time"
-        -- (PERF-93): every j/k inside the picker fires CursorMoved, but the
-        -- handler's body is the plugin's most expensive operation end to end
-        -- (full config merge, all lookup tables rebuilt, every managed
-        -- buffer re-parsed and re-extmarked) -- cheap to skip when the
-        -- highlighted entry hasn't actually changed.
-        local last_previewed = nil
-        local function preview_scheme()
-          local selection = action_state.get_selected_entry()
-          if not selection or selection.value == last_previewed then
-            return
-          end
-          last_previewed = selection.value
+  -- What cancelling goes back to: the options in force, and what the next switch builds on.
+  local before, before_applied, before_own = require('color_my_ascii.config').last_opts(), applied, own_opts
+  local previewed ---@type string|nil name of the scheme on screen, nil = still the one from before
+  local chosen = false
 
-          apply_scheme(selection.scheme, selection.value)
+  --- Show the selected scheme. Skipped for the one already on screen (PERF-93): this is the plugin's most
+  --- expensive operation end to end (full config merge, all lookup tables rebuilt, every managed buffer
+  --- re-parsed), and Telescope sets the same selection again and again while it filters.
+  ---@return string|nil name
+  local function preview_scheme()
+    local selection = action_state.get_selected_entry()
+    if not selection then
+      return nil
+    end
+    if selection.value ~= previewed then
+      previewed = selection.value
+      apply_scheme(selection.scheme, selection.value)
+      rehighlight()
+    end
+    return selection.value
+  end
 
-          local state = require('color_my_ascii').get_state()
-          for bufnr, _ in pairs(state.buffers) do
-            require('color_my_ascii').highlight_buffer(bufnr)
-          end
-        end
-
-        -- Preview on move. The group is cleared on every picker open: only
-        -- one scheme picker exists at a time, so this keeps one record for it
-        -- instead of one per open.
-        local autocmd = require('lib.nvim.bindings.autocmd')
-        autocmd.create('CursorMoved', preview_scheme, {
-          group = autocmd.group('color_my_ascii_scheme_picker', true),
-          buffer = prompt_bufnr,
-          desc = '[color_my_ascii] Preview the scheme under the cursor in the picker',
-        })
-
-        -- Apply on select
-        actions.select_default:replace(function()
-          actions.close(prompt_bufnr)
-          local selection = action_state.get_selected_entry()
-          if selection then
-            notify.info(string.format('Applied scheme: %s', selection.value))
-          end
-        end)
-
-        return true
+  local picker = pickers.new({}, {
+    prompt_title = 'Color Schemes',
+    finder = finders.new_table({
+      results = entries,
+      entry_maker = function(entry)
+        return entry
       end,
-    })
-    :find()
+    }),
+    sorter = conf.generic_sorter({}),
+    attach_mappings = function(prompt_bufnr, _)
+      -- Apply on select
+      actions.select_default:replace(function()
+        local name = preview_scheme()
+        chosen = name ~= nil
+        actions.close(prompt_bufnr)
+        if name then
+          notify.info(string.format('Applied scheme: %s', name))
+        end
+      end)
+
+      return true
+    end,
+  })
+
+  -- Telescope has no event for "the selection moved": its highlight moves while the cursor stays in the prompt, so
+  -- no CursorMoved comes. Its own colorscheme picker wraps the same two functions for the preview and the way back.
+  local set_selection = picker.set_selection
+  function picker:set_selection(row)
+    set_selection(self, row)
+    preview_scheme()
+  end
+
+  local close_windows = picker.close_windows
+  function picker.close_windows(status)
+    close_windows(status)
+    if previewed and not chosen then
+      previewed = nil
+      require('color_my_ascii').setup(before)
+      applied, own_opts = before_applied, before_own
+      rehighlight()
+    end
+  end
+
+  picker:find()
 end
 
 return M
