@@ -326,7 +326,7 @@ local scheme = {
       hl = { fg = '#your_color' },
     },
     operators = {
-      chars = "+-*/%=<>!&|^~()[]{}:;,.?\"'`@#\\",
+      chars = "+-*/%=<>!&|^~:;,.?\"'`@#\\",
       hl = { fg = '#your_color' },
     },
   },

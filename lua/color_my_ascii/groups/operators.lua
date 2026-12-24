@@ -25,13 +25,7 @@ local chars = {
   '|',
   '^',
   '~',
-  -- Brackets and braces (optional, can be controlled by enable_bracket_highlighting)
-  '(',
-  ')',
-  '[',
-  ']',
-  '{',
-  '}',
+  -- No brackets: `enable_bracket_highlighting` adds them, in the color of this group
   -- Other punctuation
   ':',
   ';',

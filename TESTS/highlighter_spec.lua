@@ -95,16 +95,39 @@ return function(H)
   ok(H.has_mark(marks, 1, 1, 2, 'Operator'), 'the parentheses are painted')
   vim.api.nvim_buf_delete(buf, { force = true })
 
-  -- FINDING: `enable_bracket_highlighting` cannot switch bracket highlighting
-  -- off in the shipped configuration. The lookup adds the six brackets in a
-  -- step that skips any character a *group* already claims -- and the bundled
-  -- `groups/operators.lua` claims all six (its own comment there says they are
-  -- "optional, can be controlled by enable_bracket_highlighting"; they are
-  -- not). The flag only has an effect once the groups stop covering them.
   config.setup({ default_text_hl = nil, enable_bracket_highlighting = false, treesitter = NO_TS })
-  marks, buf = paint({ '```ascii', '(x)', '```' })
-  eq(count_hl(marks, 'Operator'), 2, 'FINDING: brackets stay painted with the flag off — groups claimed them')
+  marks, buf = paint({ '```ascii', '([{+}])', '```' })
+  eq(count_hl(marks, 'Operator'), 1, 'with the flag off the brackets are plain, the operator between them is not')
   vim.api.nvim_buf_delete(buf, { force = true })
+
+  -- A bracket the user puts into a group or an override has its color there, whatever the flag says.
+  for _, flag in ipairs({ true, false }) do
+    config.setup({
+      enable_bracket_highlighting = flag,
+      groups = { operators = { chars = '+(', hl = 'Operator' }, corners = { chars = '[]', hl = 'Title' } },
+      overrides = { ['}'] = 'ErrorMsg' },
+      treesitter = NO_TS,
+    })
+    local at = 'with the flag ' .. (flag and 'on' or 'off')
+    eq(config.get_char_highlight('('), 'Operator', 'a bracket in the own operators group is colored ' .. at)
+    eq(config.get_char_highlight('['), 'Title', 'one in a group of its own ' .. at)
+    eq(config.get_char_highlight('}'), 'ErrorMsg', 'and an override ' .. at)
+    eq(config.get_char_highlight('{'), flag and 'Operator' or nil, 'the others follow the flag ' .. at)
+  end
+
+  -- Every scheme: its own flag decides, the user's goes over it, and the color is the one of its operators.
+  for _, name in ipairs(require('color_my_ascii.scheme_loader').get_available_schemes()) do
+    local on = require('color_my_ascii.schemes.' .. name).enable_bracket_highlighting
+    config.setup({ scheme = name })
+    local operator = config.get_char_highlight('+')
+    ok(operator, name .. ' colors operators')
+    for _, char in ipairs({ '(', ')', '[', ']', '{', '}' }) do
+      config.setup({ scheme = name })
+      eq(config.get_char_highlight(char), on and operator or nil, name .. ': ' .. char .. ' as its flag says')
+    end
+    config.setup({ scheme = name, enable_bracket_highlighting = not on })
+    eq(config.get_char_highlight('('), not on and operator or nil, name .. ': the flag of the user wins')
+  end
 
   -- With a groups table that does not contain them, the flag behaves as
   -- documented in both positions.

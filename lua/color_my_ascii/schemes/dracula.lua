@@ -22,7 +22,7 @@ return {
       hl = { fg = '#ffb86c' }, -- Dracula orange
     },
     operators = {
-      chars = '+-*/%=<>!&|^~()[]{}:;,.?"\'`@#\\',
+      chars = '+-*/%=<>!&|^~:;,.?"\'`@#\\',
       hl = { fg = '#50fa7b' }, -- Dracula green
     },
   },

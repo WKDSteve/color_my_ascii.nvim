@@ -219,7 +219,7 @@ not `BUG:`):
   (`data_tables_spec`). The clash list itself is still pinned, so a ninth
   collision is a deliberate decision in the data, not a silent loss.
 
-Three remain open:
+Two remain open:
 
 1. **comment_ascii highlights land `#prefix + 1` bytes too far left**
    (`byte_offsets_spec`). `comment_ascii.find_blocks` strips the buffer's
@@ -229,14 +229,7 @@ Three remain open:
    an arrow at byte 9 of the real line is painted at byte 6, and the
    default-text span stops three bytes short of the line's end.
 
-2. **`enable_bracket_highlighting` cannot switch bracket highlighting off**
-   (`highlighter_spec`). The lookup adds the six brackets in a step that skips
-   any character a *group* already claims — and the bundled
-   `groups/operators.lua` claims all six. Its own comment there calls them
-   "optional, can be controlled by enable_bracket_highlighting"; they are not.
-   The flag only takes effect once the groups stop covering them.
-
-3. **Twelve keywords are listed twice inside their own language file**
+2. **Twelve keywords are listed twice inside their own language file**
    (`data_tables_spec`): `bash:unset`, `cpp:constexpr`, `cpp:decltype`,
    `llvm:label`, `llvm:uge`, `llvm:ugt`, `llvm:ule`, `llvm:ult`, `lua:goto`,
    `typescript:default`, `vim:map`, `zig:volatile`. Harmless to the character

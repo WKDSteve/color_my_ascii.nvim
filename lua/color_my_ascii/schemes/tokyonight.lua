@@ -22,7 +22,7 @@ return {
       hl = { fg = '#ff9e64' }, -- Tokyo Night orange
     },
     operators = {
-      chars = '+-*/%=<>!&|^~()[]{}:;,.?"\'`@#\\',
+      chars = '+-*/%=<>!&|^~:;,.?"\'`@#\\',
       hl = { fg = '#9ece6a' }, -- Tokyo Night green
     },
   },

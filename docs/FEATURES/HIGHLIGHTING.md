@@ -22,7 +22,7 @@ heuristic scanner when no `markdown` parser is installed.
 
 Five built-in groups of related characters that share one highlight style —
 box-drawing (`─│┌┐└┘├┤┬┴┼...`), blocks (`█▓▒░▀▄▌▐...`), arrows
-(`←→↑↓⇐⇒...`), symbols (`•★☆✓✔...`), operators (`+-*/%=<>!&|^~()[]{}...`).
+(`←→↑↓⇐⇒...`), symbols (`•★☆✓✔...`), operators (`+-*/%=<>!&|^~...`).
 Fully replaceable or extensible from `setup()`; the last-defined group wins
 on character overlap, and per-character `overrides` win over any group.
 
@@ -40,10 +40,10 @@ the keyword instead, not double-highlighted as a function.
 
 ## Bracket highlighting
 
-Highlights `()`, `[]`, `{}` with the `Operator` group when they aren't
-already covered by a character group — a group's own definition always wins
-if it already contains brackets, so enabling this on top of a custom
-`operators` group that already has brackets is a no-op, not a conflict.
+Highlights `()`, `[]`, `{}` in the color of the `operators` group. No bundled
+group or scheme lists them, so with the option off they are plain. Brackets
+in a group or an override of your own keep that color, on or off. The syntax
+colors of treesitter are separate (`treesitter.syntax_highlight`).
 
 - **Config:** `opts.enable_bracket_highlighting` (default `true`)
 

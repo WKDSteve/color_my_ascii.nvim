@@ -1,8 +1,7 @@
 -- Live check: the configurations of TESTS/FIXTURE-CONFIG.md, run as they stand there, on TESTS/FIXTURE.md: what each of
 -- them switches on is colored on the drawn screen, what it switches off is plain. Then the edge cases of its checklist.
 -- Each group has a color of its own (`_G.INK` in _helpers.lua). The blocks looked at are Rust, Go or no language at all,
--- so that no treesitter grammar of Neovim paints on top. Not looked at: brackets with the option off, they stay colored
--- through the group `operators` (pinned in highlighter_spec.lua, TESTS/README.md).
+-- so that no treesitter grammar of Neovim paints on top.
 return {
   id = 'cma.fixture-config',
   feature = 'cma.languages',
@@ -53,6 +52,7 @@ return {
     { hl = { text = '┌──', fg = '#0000a1' } },
     { hl = { text = 'struct', fg = '#c0c0c0' }, note = 'no keywords' },
     { hl = { text = 'new', fg = '#c0c0c0' }, note = 'no function names' },
+    { hl = { text = '{', fg = '#c0c0c0' }, note = 'no brackets' },
     { lua = [[_G.show('## Test 6')]] },
     { hl = { text = '┌', fg = '#c0c0c0' }, note = 'a fence without a tag is no ASCII block' },
     { lua = [[_G.show('## Test 7')]] },
@@ -63,6 +63,7 @@ return {
     { lua = [[_G.show('## Test 14')]] },
     { hl = { text = 'struct', fg = '#0000a6' } },
     { hl = { text = 'new', fg = '#c0c0c0' } },
+    { hl = { text = '{', fg = '#c0c0c0' } },
     { lua = [[_G.show('## Test 7')]] },
     { hl = { text = 'func', fg = '#c0c0c0' } },
 
@@ -70,6 +71,7 @@ return {
     { lua = [[_G.show('## Test 14')]] },
     { hl = { text = 'struct', fg = '#0000a6' } },
     { hl = { text = 'new', fg = '#0000a6' } },
+    { hl = { text = '{', fg = '#c0c0c0' } },
     { lua = [[_G.show('## Test 6')]] },
     { hl = { text = '┌', fg = '#c0c0c0' } },
     { lua = [[_G.show('## Test 7')]] },
