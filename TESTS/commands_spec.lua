@@ -156,6 +156,9 @@ return function(H)
   local checked = check_fences({ '```ascii', 'x', '```' })
   ok(H.notified(checked, 'No unmatched'), 'a balanced buffer is clean')
 
+  checked = check_fences({ '```code``` in a sentence', '```lua', 'a', '```' })
+  ok(H.notified(checked, 'No unmatched'), 'inline code at the start of a line is no open fence')
+
   checked = check_fences({ '```ascii', 'x' })
   ok(H.notified(checked, 'without matching closing fence'), 'an unclosed block is reported')
   ok(H.notified(checked, 'Line 1'), 'naming the line it was opened on')
