@@ -63,4 +63,23 @@ return function(H)
     ok(not handled, 'outside fence -> not handled')
     api.nvim_buf_delete(buf, { force = true })
   end
+
+  -- `{count}%` stays the built-in jump to a percentage of the file
+  do
+    local lines = { '```ascii', 'x', '```' }
+    for i = 4, 100 do
+      lines[i] = 'line ' .. i
+    end
+    local buf = H.scratch('markdown', lines)
+    vim.keymap.set('n', '%', fence_jump.percent, { buffer = buf })
+    api.nvim_win_set_cursor(0, { 10, 0 })
+    api.nvim_feedkeys('50%', 'xt', false)
+    eq(api.nvim_win_get_cursor(0)[1], 50, '50% goes to the middle of the file')
+    api.nvim_win_set_cursor(0, { 1, 0 })
+    api.nvim_feedkeys('20%', 'xt', false)
+    eq(api.nvim_win_get_cursor(0)[1], 20, 'also from a fence line')
+    api.nvim_feedkeys('gg%', 'xt', false)
+    eq(api.nvim_win_get_cursor(0)[1], 3, 'without a count it jumps to the other fence')
+    api.nvim_buf_delete(buf, { force = true })
+  end
 end

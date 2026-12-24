@@ -44,7 +44,11 @@ end
 --- mapping, e.g. matchit/vim-matchup, same as any other custom `%` override).
 ---@return nil
 function M.percent()
-  if not M.jump() then
+  local count = vim.v.count
+  if count > 0 then
+    -- `50%` goes to that percentage of the file, wherever the cursor is
+    vim.cmd(('normal! %d%%'):format(count))
+  elseif not M.jump() then
     vim.cmd('normal! %')
   end
 end
