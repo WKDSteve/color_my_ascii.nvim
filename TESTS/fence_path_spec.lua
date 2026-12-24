@@ -72,7 +72,8 @@ return function(H)
 
   --- The content of the block after `:Fence import <arg>`.
   local function import(arg)
-    api.nvim_buf_set_lines(buf, 1, -2, false, { 'old' })
+    api.nvim_buf_set_lines(buf, 0, -1, false, { '```js', 'old', '```' })
+    api.nvim_win_set_cursor(0, { 2, 0 })
     H.capture_notify(function()
       vim.cmd('Fence import ' .. arg)
     end)
@@ -175,6 +176,42 @@ return function(H)
     on(false)
     eq(fence_path.expand([[/x/\%CMA_SPEC%/a.js]]), '/x/%CMA_SPEC%/a.js', 'elsewhere: \\%NAME% is the text itself')
     eq(fence_path.expand([[/x/\${CMA_SPEC}]]), '/x/${CMA_SPEC}', 'elsewhere: \\${NAME}, too')
+  end
+
+  -- ---- Windows: a backslash before a blank ends a directory, not a mask --------
+  on(true)
+  do
+    local t = fence.tokenize([[export C:\tmp\ --open]])
+    eq(table.concat(t, '|'), [[export|C:\tmp\|--open]], 'Windows: the blank ends the path')
+    t = fence.tokenize([[export "C:\my dir\a b.js" --open]])
+    eq(table.concat(t, '|'), [[export|C:\my dir\a b.js|--open]], 'Windows: a path with blanks in quotes')
+    t = fence.tokenize([[export 'C:\my dir\' --open]])
+    eq(table.concat(t, '|'), [[export|C:\my dir\|--open]], 'Windows: a backslash before the closing quote')
+
+    -- the first blank opens a quote, and the way goes on inside of it
+    eq(offered('one')[1], '"one two  three.js"', 'Windows: a name with blanks comes in quotes')
+    eq(import(offered('one')[1]), 'one two  three.js', 'Windows: and is read back')
+    eq(offered('my')[1], '"my dir/', 'Windows: a directory leaves the quote open')
+    eq(offered('"my dir/a')[1], 'dir/a b.js"', 'Windows: the rest of the path closes it')
+    eq(import('"my dir/a b.js"'), 'my dir/a b.js', 'Windows: and is read back, too')
+    eq(offered('plain')[1], 'plain.js', 'Windows: no quotes without a blank')
+    eq(offered("'q")[1], nil, 'Windows: an open quote is an open quote')
+
+    -- Neovim hands over `C:\tmp\ --o` as one argument
+    local line = [[Fence export C:\tmp\ --o]]
+    eq(fence.complete([[C:\tmp\ --o]], line, #line)[1], [[C:\tmp\ --open]], 'Windows: the flag is completed')
+    line = [[Fence export C:\tmp\ "one t]]
+    eq(fence.complete('t', line, #line)[1], 'two  three.js"', 'Windows: a quote behind it')
+    line = [[Fence export C:\tmp\ "one]]
+    eq(
+      fence.complete([[C:\tmp\ "one]], line, #line)[1],
+      [[C:\tmp\ "one two  three.js"]],
+      'Windows: the start of a quote behind it'
+    )
+
+    on(false)
+    t = fence.tokenize([[export /tmp/my\ dir/a.js --open]])
+    eq(table.concat(t, '|'), 'export|/tmp/my dir/a.js|--open', 'elsewhere: a masked blank')
   end
 
   fence_path.is_windows = is_windows

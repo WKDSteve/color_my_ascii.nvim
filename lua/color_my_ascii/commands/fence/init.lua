@@ -13,13 +13,15 @@ local notify = require('lib.nvim.notify').create('[color_my_ascii.fence]')
 
 --- Split a raw argument string into tokens, honouring single/double quotes and
 --- `\ ` so paths with spaces survive (`:Fence export "my dir/a.js"`,
---- `:Fence export my\ dir/a.js`). Any other backslash is an ordinary character.
+--- `:Fence export my\ dir/a.js`). Any other backslash is an ordinary character,
+--- on Windows this one, too: `C:\tmp\ --open` is a directory and a flag.
 ---@internal
 ---@param s string
 ---@return string[] tokens
 ---@return { quote: string, text: string }|nil open The quote that is not closed
 local function scan(s)
   local tokens = {}
+  local masks = not require('color_my_ascii.commands.fence.path').is_windows()
   local i, n = 1, #s
   while i <= n do
     local ws = s:match('^%s+', i)
@@ -41,11 +43,11 @@ local function scan(s)
       end
     else
       local tok = s:match('^%S+', i)
-      while tok:sub(-1) == '\\' and i + #tok <= n do
+      while masks and tok:sub(-1) == '\\' and i + #tok <= n do
         local from = i + #tok
         tok = tok .. s:sub(from, from) .. (s:match('^%S+', from + 1) or '')
       end
-      tokens[#tokens + 1] = (tok:gsub('\\(%s)', '%1'))
+      tokens[#tokens + 1] = masks and tok:gsub('\\(%s)', '%1') or tok
       i = i + #tok
     end
   end
@@ -168,10 +170,18 @@ function M.complete(arglead, cmdline, cursorpos)
     return filter_prefix(sub_names(), arglead)
   end
 
-  local function paths()
-    local typed = cmdline:sub(1, cursorpos or #cmdline):match('^%s*%S+%s+%S+%s+(.*)$') or ''
-    local _, open = scan(typed)
-    return require('color_my_ascii.commands.fence.path').complete(arglead, open)
+  local fence_path = require('color_my_ascii.commands.fence.path')
+  local typed = cmdline:sub(1, cursorpos or #cmdline):match('^%s*%S+%s+%S+%s+(.*)$') or ''
+  local _, open = scan(typed)
+  if fence_path.is_windows() and arglead:find('\\%s') then
+    -- Neovim takes `\ ` for a part of the argument on every system. Complete what is one here, and keep the rest.
+    local arg = open and open.quote .. open.text or arglead:match('%S*$')
+    if #arg < #arglead then
+      local before = arglead:sub(1, #arglead - #arg)
+      return vim.tbl_map(function(item)
+        return before .. item
+      end, M.complete(arg, cmdline, cursorpos))
+    end
   end
 
   local sub = toks[2]
@@ -179,9 +189,9 @@ function M.complete(arglead, cmdline, cursorpos)
     if starts_with(arglead, '-') then
       return filter_prefix({ '--open', '--replace', '--html' }, arglead)
     end
-    return paths()
+    return fence_path.complete(arglead, open)
   elseif sub == 'import' then
-    return paths()
+    return fence_path.complete(arglead, open)
   elseif sub == 'open' then
     return filter_prefix({ '--split', '--vsplit', '--tab', '--edit' }, arglead)
   elseif sub == 'yank' then

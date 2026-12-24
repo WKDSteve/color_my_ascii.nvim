@@ -769,7 +769,8 @@ Fence Management~
         Extract the block's content into a standalone file.
         - path: quoted or bare ("src/a.js", 'a b.py', a.lua, a\ b.py). `~`,
           $NAME and %NAME% are replaced; \$NAME is the text itself (not on
-          Windows, where the backslash is the separator).
+          Windows, where the backslash is the separator; a path with
+          blanks needs quotes there).
           Completion writes names in that form. Omitted -> a prompt with a
           suggested filename (extension derived from the fence language, or
           "html" with --html) and file-path completion.

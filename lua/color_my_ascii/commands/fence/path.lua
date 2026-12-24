@@ -8,7 +8,7 @@
 --- single `%` need nothing: Neovim does not expand the arguments of `:Fence`.
 ---
 --- On Windows the backslash is the separator: `C:\Users\%USERNAME%` goes through the variable there. A file name
---- with a reference in it cannot be written then, and is not offered.
+--- with a reference in it cannot be written then, and is not offered; one with a blank is offered in quotes.
 local M = {}
 
 local expand_path = require('lib.nvim.cross.fs.expand_path')
@@ -138,11 +138,18 @@ end
 function M.complete(arglead, open)
   local out = {}
   if not open then
-    for _, path in ipairs(candidates((arglead:gsub('\\(%s)', '%1')))) do
+    local windows = M.is_windows()
+    for _, path in ipairs(candidates(windows and arglead or arglead:gsub('\\(%s)', '%1'))) do
       if path:match('^["\']') or path:sub(1, 2) == '--' then
         path = './' .. path
       end
-      out[#out + 1] = (path:gsub('%s', '\\%0'))
+      if not windows then
+        out[#out + 1] = (path:gsub('%s', '\\%0'))
+      elseif not path:find('%s') then
+        out[#out + 1] = path
+      elseif not path:find('"', 1, true) then
+        out[#out + 1] = '"' .. path .. (path:match('[/\\]$') and '' or '"')
+      end
     end
     return out
   end
