@@ -245,8 +245,9 @@ return function(H)
         end,
       },
       ['telescope.actions.state'] = {
+        -- one global for all pickers: the entry of the last one, still there before this list is
         get_selected_entry = function()
-          return selected
+          return { value = 'last picker', scheme = {} }
         end,
       },
       ['telescope.pickers'] = {
@@ -254,6 +255,9 @@ return function(H)
           picker = {
             set_selection = function(_, row)
               selected = entries[row]
+            end,
+            get_selection = function()
+              return selected
             end,
             close_windows = function() end,
             find = function()
@@ -292,6 +296,15 @@ return function(H)
       eq(config.last_opts().scheme, 'nord', 'the chosen scheme is applied')
       eq(config.get().comment_ascii.enable, true, "on top of the user's own options")
       ok(H.notified(seen, 'Applied scheme: nord'), 'and named')
+
+      -- <CR> before the list is there: nothing is selected yet
+      selected = nil
+      seen = H.capture_notify(function()
+        schemes.telescope_picker()
+        on_enter()
+      end)
+      eq(config.last_opts().scheme, 'nord', 'an early <CR> changes nothing')
+      ok(not H.notified(seen, 'Applied scheme'), 'and claims nothing')
 
       schemes.telescope_picker()
       picker:set_selection(row_of('matrix'))
