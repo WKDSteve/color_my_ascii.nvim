@@ -73,8 +73,10 @@ function M.run(_argv)
       pcall(api.nvim_buf_del_extmark, buf, ns, start_id)
       pcall(api.nvim_buf_del_extmark, buf, ns, end_id)
 
-      if (res.code or 0) ~= 0 or not res.stdout or res.stdout == '' then
-        util.notify('formatter failed: ' .. (res.stderr or 'non-zero exit'), vim.log.levels.ERROR)
+      local code = util.exit_code(res)
+      if code ~= 0 or not res.stdout or res.stdout == '' then
+        local reason = (res.stderr or '') ~= '' and res.stderr or ('exit %d'):format(code)
+        util.notify('formatter failed: ' .. reason, vim.log.levels.ERROR)
         return
       end
       if not sp[1] or not ep[1] or ep[1] < sp[1] then

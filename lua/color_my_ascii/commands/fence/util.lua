@@ -63,6 +63,16 @@ function M.spawn(cmd, opts, on_exit)
   return ok
 end
 
+--- The exit code of a finished `vim.system` process. libuv reports a process that
+--- a signal ended (the OOM killer, a crash) as code 0 plus the signal; its output
+--- is cut short, so that is 128 + signal here, as in a shell.
+---@param res vim.SystemCompleted
+---@return integer
+function M.exit_code(res)
+  local code, signal = res.code or 0, res.signal or 0
+  return code == 0 and signal ~= 0 and 128 + signal or code
+end
+
 --- Fence-language tag -> file extension. Shared by export/open/run.
 ---@type table<string, string>
 local EXT = {

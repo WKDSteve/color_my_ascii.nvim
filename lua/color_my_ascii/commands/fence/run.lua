@@ -52,7 +52,7 @@ local function show_output(lang, res)
     lines[#lines + 1] = '─── stderr ───'
     add(res.stderr)
   end
-  lines[#lines + 1] = ('[%s · exit %d]'):format(lang, res.code or 0)
+  lines[#lines + 1] = ('[%s · exit %d]'):format(lang, util.exit_code(res))
 
   vim.cmd('botright split')
   local b = api.nvim_create_buf(false, true)
