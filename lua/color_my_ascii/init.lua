@@ -195,6 +195,10 @@ function M.setup_buffer(bufnr)
     return false, string.format('Invalid buffer: %d', bufnr)
   end
 
+  -- What the blocks are depends on the filetype (comment_ascii), and that can
+  -- change without a change of the text.
+  cache_manager.invalidate(bufnr)
+
   -- Mark buffer as managed
   state.buffers[bufnr] = true
 
