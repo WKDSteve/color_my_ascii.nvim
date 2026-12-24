@@ -22,6 +22,15 @@ return function(H)
     return src, api.nvim_get_current_buf()
   end
 
+  --- Run a command that may be refused with an error, and return what was said.
+  ---@param cmd string
+  ---@return table
+  local function refused(cmd)
+    return H.capture_notify(function()
+      pcall(vim.cmd, cmd)
+    end)
+  end
+
   local function done(src, tbuf)
     if api.nvim_buf_is_valid(tbuf) then
       api.nvim_buf_delete(tbuf, { force = true })
@@ -48,7 +57,7 @@ return function(H)
       vim.cmd('silent undo')
     end)
     api.nvim_buf_set_lines(tbuf, 0, -1, false, { 'after undo' })
-    vim.cmd('silent write')
+    vim.cmd('silent write!') -- the undo changed the block
     ok(text(src):find('```lua|after undo|```|y', 1, true) ~= nil, 'a write after an undo in the source: ' .. text(src))
     done(src, tbuf)
   end
@@ -73,19 +82,100 @@ return function(H)
     local src, tbuf = session()
     api.nvim_buf_set_lines(src, 1, 4, false, {})
     api.nvim_buf_set_lines(tbuf, 0, -1, false, { 'b' })
-    local msgs = H.capture_notify(function()
-      vim.cmd('silent write')
-    end)
+    local msgs = refused('write')
     eq(text(src), 'x|y', 'a removed block: its text is not put between other lines')
     ok(H.notified(msgs, 'no longer there'), 'a removed block is reported')
     done(src, tbuf)
 
     src, tbuf = session()
     api.nvim_buf_delete(src, { force = true })
-    msgs = H.capture_notify(function()
-      vim.cmd('silent write')
-    end)
+    msgs = refused('write')
     ok(H.notified(msgs, 'closed'), 'a closed source buffer is reported')
+    done(src, tbuf)
+  end
+
+  -- ---- the block was changed in the source: :w warns, :w! overwrites --------
+  do
+    local src, tbuf = session()
+    api.nvim_buf_set_lines(src, 2, 3, false, { 'a', 'typed in the source' })
+    api.nvim_buf_set_lines(tbuf, 0, -1, false, { 'b' })
+    local msgs = refused('write')
+    eq(text(src), 'x|```lua|a|typed in the source|```|y', 'changed block: :w leaves it alone')
+    ok(H.notified(msgs, 'was changed') and H.notified(msgs, ':w!'), 'changed block: says so, and what overwrites it')
+    eq(text(tbuf), 'b', 'changed block: the edited text stays')
+    eq(vim.bo[tbuf].modified, true, 'changed block: and is not saved')
+
+    -- `silent!` (what some auto-save plugins use) drops the error that stops the write; as typed, because a pcall
+    -- around it stops the write all the same
+    H.capture_notify(function()
+      api.nvim_feedkeys(vim.keycode(':silent! write<CR>'), 'tx', false)
+    end)
+    vim.wait(1000, function()
+      return vim.bo[tbuf].modified
+    end)
+    eq(vim.bo[tbuf].modified, true, 'changed block: not saved with :silent! w, either')
+    eq(text(src), 'x|```lua|a|typed in the source|```|y', 'changed block: nor written')
+
+    refused('wq')
+    ok(api.nvim_buf_is_valid(tbuf) and api.nvim_get_current_buf() == tbuf, 'changed block: :wq does not close')
+
+    -- a copy may be written, and its bang does not count for the block
+    local copy = vim.fn.tempname()
+    refused('write! ' .. vim.fn.fnameescape(copy))
+    eq(vim.fn.readfile(copy)[1], 'b', 'changed block: the text can go to another file')
+    eq(text(src), 'x|```lua|a|typed in the source|```|y', 'and that leaves the block alone')
+    vim.fn.delete(copy)
+
+    refused('write!')
+    eq(text(src), 'x|```lua|b|```|y', ':w! overwrites the block')
+    eq(vim.bo[tbuf].modified, false, ':w! saves')
+
+    -- compared with the last write, not with the text the split was opened on
+    api.nvim_buf_set_lines(tbuf, 0, -1, false, { 'c' })
+    vim.cmd('silent write')
+    eq(text(src), 'x|```lua|c|```|y', 'the next :w is an ordinary one')
+    api.nvim_buf_set_lines(src, 2, 3, false, { 'a' })
+    api.nvim_buf_set_lines(tbuf, 0, -1, false, { 'd' })
+    refused('write')
+    eq(text(src), 'x|```lua|a|```|y', 'a change after a :w counts, too')
+
+    done(src, tbuf)
+  end
+
+  -- ---- the block only moved: no change --------------------------------------
+  do
+    local src, tbuf = session()
+    api.nvim_buf_set_lines(src, 0, 0, false, { 'one', 'two' })
+    api.nvim_buf_set_lines(src, -1, -1, false, { 'below' })
+    api.nvim_buf_set_lines(tbuf, 0, -1, false, { 'b' })
+    vim.cmd('silent write')
+    eq(text(src), 'one|two|x|```lua|b|```|y|below', 'moved block: written as before')
+    eq(vim.bo[tbuf].modified, false, 'moved block: saved')
+    done(src, tbuf)
+  end
+
+  -- ---- a block in a list item: its indent is no change ----------------------
+  do
+    local src = H.scratch('markdown', { '- i', '', '  ```lua', '  a', '  ```' })
+    vim.bo[src].bufhidden = 'hide'
+    api.nvim_win_set_cursor(0, { 4, 0 })
+    open.run({ '--split' })
+    local tbuf = api.nvim_get_current_buf()
+    for _, line in ipairs({ 'b', 'c' }) do
+      api.nvim_buf_set_lines(tbuf, 0, -1, false, { line, '' })
+      vim.cmd('silent write')
+      eq(text(src), '- i||  ```lua|  ' .. line .. '||  ```', 'list item: :w writes ' .. line)
+    end
+    done(src, tbuf)
+  end
+
+  -- ---- nothing that was not written back counts as saved --------------------
+  do
+    local src, tbuf = session()
+    api.nvim_buf_set_lines(src, 1, 4, false, {})
+    api.nvim_buf_set_lines(tbuf, 0, -1, false, { 'b' })
+    refused('write')
+    eq(vim.bo[tbuf].modified, true, 'a removed block: the text is not saved')
     done(src, tbuf)
   end
 end

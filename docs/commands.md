@@ -96,7 +96,9 @@ yank` register argument.
 **open** — the "otter-lite" editor: the block is written to a temp file with the
 right extension and opened in a split, so the language server and formatters
 attach normally. The fence interior is anchored with extmarks; saving the split
-(`:w`) writes the changes back into the fence.
+(`:w`) writes the changes back into the fence. If the block was changed in the
+source buffer meanwhile, `:w` warns and saves nothing; `:w!` overwrites the
+block. If the block is gone, `:w other.txt` still saves the text to a file.
 
 **align** — straightens simple box-drawing boxes (`┌─┐`/`│...│`/`└─┘`, the
 heavy/rounded variants, or ASCII `+-|`) whose right edge has drifted after
