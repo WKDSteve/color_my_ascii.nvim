@@ -13,7 +13,7 @@ local M = {}
 
 local api = vim.api
 local util = require('color_my_ascii.commands.fence.util')
-local expand_path = require('lib.nvim.cross.fs.expand_path')
+local fence_path = require('color_my_ascii.commands.fence.path')
 
 local function cfg()
   return require('color_my_ascii.config').get().fence_export or {}
@@ -172,10 +172,7 @@ end
 ---@param path string
 ---@return string
 local function resolve_target_path(path)
-  -- `~`/env-var expansion only -- not vim.fn.expand(), which also runs
-  -- backtick spans through 'shell' and resolves %/#/<cfile> on this raw,
-  -- user-typed argument (or prompt input).
-  path = expand_path(path)
+  path = fence_path.expand(path)
   return vim.fn.fnamemodify(path, ':p')
 end
 
