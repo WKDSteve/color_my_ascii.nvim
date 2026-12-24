@@ -71,11 +71,13 @@ function M.scan_blocks_heuristic(bufnr, opts)
     if not fence then
       fence, lang = line:match('^%s*(~~~+)%s*(.*)$')
       fence_char = '~'
+    elseif lang:find('`', 1, true) then
+      fence = nil -- "```code``` in a sentence" is inline code: no backtick can follow a backtick fence
     end
 
     if fence then
-      -- Normalize language (trim whitespace)
-      lang = vim.trim(lang or '')
+      -- The first word is the language, the rest attributes (```lua title="x"), as treesitter reads it
+      lang = (lang or ''):match('%S+') or ''
 
       if not in_block then
         -- We're OUTSIDE any block: this fence opens a new block

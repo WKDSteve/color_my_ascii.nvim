@@ -53,6 +53,8 @@ function M.check_current_buffer()
     -- Try tilde fence
     if not fence then
       fence, lang = line:match(TILDE_FENCE_PATTERN)
+    elseif lang:find('`', 1, true) then
+      fence = nil -- "```code``` in a sentence" is inline code, not a fence
     end
 
     if fence then

@@ -93,6 +93,13 @@ return function(H)
   eq(#indented, 1, 'an indented fence opens a block')
   eq(indented[1].fence_line, '  ```ascii', 'the raw fence line is kept, indentation included')
 
+  -- Inline code at the start of a line opens nothing; read as a fence it turned
+  -- inside and outside around for the rest of the buffer.
+  local inline_code = scan({ '```code``` in a sentence', 'text', '```lua', 'a', '```' })
+  eq(#inline_code, 1, 'inline code of three backticks is no fence')
+  eq(inline_code[1] and inline_code[1].open_row, 2, 'the real block is found')
+  eq(scan({ '```lua title="x"', 'a', '```' })[1].lang, 'lua', 'attributes behind the language are not part of it')
+
   -- --------------------------------------------------------- content lines
 
   local none = scan({ '```ascii', 'a', '```', '```plaintext', 'b', '```' })
