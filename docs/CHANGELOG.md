@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- Function names: a name that is a keyword of another language (`process`, `display`, `new` in a C block) is colored as a function. It stayed plain.
 - `default_text_hl`: the first character of a line keeps its own color. The muted text could be drawn over it, for example over the left edge of a box in the schemes that dim the text.
 - `:ColorMyAscii schemes pick`: the chosen scheme is applied, and the selected one shows while the picker is open. The picker said "Applied scheme" and changed nothing. Closing it without a choice brings back the scheme from before.
 - `:Fence open`: every `:w` replaces the block (the second one used to append the whole text again), `:e` / `:e!` no longer empties the split and ends the session, and a block or buffer that is gone is reported.

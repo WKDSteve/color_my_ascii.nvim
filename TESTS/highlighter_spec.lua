@@ -162,6 +162,13 @@ return function(H)
   eq(count_hl(marks, 'Keyword'), 1, 'it stays a keyword')
   vim.api.nvim_buf_delete(buf, { force = true })
 
+  -- `new` and `display` are keywords elsewhere (cpp, css, ...), in C they are names like any other.
+  config.setup({ enable_function_names = true, treesitter = NO_TS })
+  marks, buf = paint({ '```ascii-c', 'display(new(x))', '```' })
+  ok(H.has_mark(marks, 1, 0, 7, 'Function'), 'a keyword of another language is a function name here')
+  ok(H.has_mark(marks, 1, 8, 11, 'Function'), 'so is the second one')
+  vim.api.nvim_buf_delete(buf, { force = true })
+
   -- ------------------------------------------------------- pass 4: keywords
 
   config.setup({
