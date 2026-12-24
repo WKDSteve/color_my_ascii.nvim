@@ -15,11 +15,28 @@ local M = {}
 local api = vim.api
 local namespace = api.nvim_create_namespace('ColorMyAscii')
 
+--- Sort marks of `nvim_buf_get_extmarks` (with details) in place so that the one
+--- on top on screen comes last.
+---@param marks table[]
+---@return nil
+function M.sort_by_paint_order(marks)
+  local index = {}
+  for i, m in ipairs(marks) do
+    index[m] = i
+  end
+  table.sort(marks, function(a, b)
+    local pa, pb = (a[4] or {}).priority or 0, (b[4] or {}).priority or 0
+    if pa ~= pb then
+      return pa < pb
+    end
+    return index[a] < index[b]
+  end)
+end
+
 --- Per-line, per-column effective hl_group for [start_row, end_row). Extmarks
---- are iterated in the order the API returns them (insertion/id order, which
---- matches paint order since every color_my_ascii extmark uses the same
---- fixed priority); a later write at the same column overrides an earlier
---- one, mirroring how overlapping same-priority extmarks render on screen.
+--- are applied by rising priority (treesitter captures lie above the keyword and
+--- character marks) and, within one, in the order the API returns them; a later
+--- write at the same column overrides an earlier one, as on screen.
 ---@param bufnr integer
 ---@param start_row integer 0-indexed inclusive
 ---@param end_row integer 0-indexed exclusive
@@ -37,6 +54,7 @@ local function collect_hl_map(bufnr, start_row, end_row)
   if not ok then
     return map
   end
+  M.sort_by_paint_order(marks)
   for _, m in ipairs(marks) do
     local row, col, details = m[2], m[3], m[4]
     local hl_group = details and details.hl_group

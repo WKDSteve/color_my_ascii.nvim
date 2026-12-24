@@ -58,6 +58,10 @@ local LANGUAGE_MAP = {
   -- llvm intentionally omitted: no common treesitter grammar for LLVM IR.
 }
 
+--- Captures that are no highlight.
+---@type table<string, boolean>
+local NO_COLOR = { spell = true, nospell = true, conceal = true, none = true }
+
 --- Check whether a treesitter parser is available for the given plugin language.
 ---@internal
 ---@param language string|nil Plugin language name (e.g. "lua", "cpp")
@@ -124,6 +128,9 @@ function M.highlight_block(bufnr, block, detected_language, namespace)
   local ok_iter = pcall(function()
     for id, node in query:iter_captures(root, text, 0, -1) do
       local capture_name = query.captures[id]
+      -- `@spell` and friends steer the editor and `@_name` only feeds a predicate: they have no colors, and on top
+      -- of the real group they would hide it from everything that reads the marks back (export, hover, the API).
+      local paints = not NO_COLOR[capture_name] and capture_name:sub(1, 1) ~= '_'
       local srow, scol, erow, ecol = node:range()
 
       -- v1 limitation: multi-line captures are clipped to their first line, to
@@ -135,7 +142,7 @@ function M.highlight_block(bufnr, block, detected_language, namespace)
       local abs_line = content_start_line + srow
       local line_content = block.lines[srow + 1]
 
-      if line_content then
+      if line_content and paints then
         -- a comment_ascii line starts behind its comment prefix (see highlighter.highlight_block)
         local col = block.cols and block.cols[srow + 1] or 0
         safe_api.set_extmark(
