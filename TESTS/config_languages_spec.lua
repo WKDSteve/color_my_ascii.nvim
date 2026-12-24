@@ -46,4 +46,30 @@ return function(H)
   end
 
   config.setup({})
+
+  -- ---- a bad highlight costs its own entry, not the whole configuration ------
+  do
+    local HL = { ok = { words = { 'zzgood' }, hl = { fg = '#112233' } } }
+    local cases = {
+      { 'languages.bad', { languages = { ok = HL.ok, bad = { words = { 'zzbad' }, hl = 5 } } } },
+      { 'languages.bad', { languages = { ok = HL.ok, bad = { words = { 'zzbad' }, unique_words = 5, hl = 'X' } } } },
+      { 'languages.bad', { languages = { ok = HL.ok, bad = { words = { 'zzbad' }, hl = { fg = 'nocolor' } } } } },
+      { 'groups.bad', { languages = HL, groups = { bad = { chars = '§', hl = { bg = 'nocolor' } } } } },
+      { 'overrides.§', { languages = HL, overrides = { ['§'] = { fg = 'nocolor' } } } },
+      { 'default_text_hl', { languages = HL, default_text_hl = { fg = 'nocolor' } } },
+    }
+    for i, case in ipairs(cases) do
+      case[2].enable_inline_code = false
+      local label = ('case %d (%s): '):format(i, case[1])
+      H.capture_notify(function()
+        local done, err = pcall(config.setup, case[2])
+        ok(done, label .. 'does not raise: ' .. tostring(err))
+      end)
+      eq(config.get().enable_inline_code, false, label .. 'the other options apply')
+      ok(config.get_keyword_languages('zzgood') ~= nil, label .. 'the good language is there')
+      -- the same line is notified only once per session, the list always has it
+      ok(table.concat(config.issues(), '\n'):find(case[1], 1, true) ~= nil, label .. 'the bad entry is named')
+    end
+    config.setup({})
+  end
 end
