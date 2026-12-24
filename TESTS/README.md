@@ -167,6 +167,7 @@ Temp files are `vim.fn.tempname()` and are deleted again.
 | `usrcmds_help_spec` | every positional argument of `:ColorMyAscii` (incl. the debug-only `inspect` routes) has a line in lib.nvim's option float: `composer.help.undocumented('ColorMyAscii', { args = true })` is empty, the texts stay one line |
 | `commands_spec` | the report commands, `ensure-blank-lines`, `check-fences`, the scheme commands, the `:Fence` helpers, `:Fence run`/`format` without spawning |
 | `fence_actions_spec`, `fence_export_spec`, `fence_jump_spec` | the `:Fence` subcommands |
+| `open_literal_spec` | `:Fence export --open` (with every form of `open_cmd`), `:Fence open` and the generated helptags take real names literally |
 | `health_menu_spec` | `:checkhealth` and the opt-in context-menu entries |
 | `debug_inspect_spec` | the inspection helpers behind `:ColorMyAscii inspect …` |
 | `data_tables_spec` | the shape of all 31 language files and 5 group files, plus the cross-file properties a single file cannot show |
