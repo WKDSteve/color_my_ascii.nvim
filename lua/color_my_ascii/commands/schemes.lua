@@ -143,7 +143,6 @@ function M.telescope_picker()
   local finders = require('telescope.finders')
   local conf = require('telescope.config').values
   local actions = require('telescope.actions')
-  local action_state = require('telescope.actions.state')
 
   -- Build entries
   local entries = {}
@@ -177,12 +176,16 @@ function M.telescope_picker()
   local previewed ---@type string|nil name of the scheme on screen, nil = still the one from before
   local chosen = false
 
+  local picker
+
   --- Show the selected scheme. Skipped for the one already on screen (PERF-93): this is the plugin's most
   --- expensive operation end to end (full config merge, all lookup tables rebuilt, every managed buffer
   --- re-parsed), and Telescope sets the same selection again and again while it filters.
   ---@return string|nil name
   local function preview_scheme()
-    local selection = action_state.get_selected_entry()
+    -- The picker's own selection, nil until its list is there: get_selected_entry() is one global for all pickers
+    -- and still names the entry of the last one until then.
+    local selection = picker:get_selection()
     if not selection then
       return nil
     end
@@ -194,7 +197,7 @@ function M.telescope_picker()
     return selection.value
   end
 
-  local picker = pickers.new({}, {
+  picker = pickers.new({}, {
     prompt_title = 'Color Schemes',
     finder = finders.new_table({
       results = entries,
