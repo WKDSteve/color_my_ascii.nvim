@@ -267,6 +267,35 @@ local current_config = vim.deepcopy(DEFAULTS)
 ---@type integer
 local generation = 0
 
+--- The fields of a custom highlight that reach `nvim_set_hl`.
+---@internal
+---@param hl_def ColorMyAscii.CustomHighlight
+---@return table
+local function hl_attrs(hl_def)
+  return {
+    fg = hl_def.fg,
+    bg = hl_def.bg,
+    bold = hl_def.bold,
+    italic = hl_def.italic,
+    underline = hl_def.underline,
+    undercurl = hl_def.undercurl,
+    strikethrough = hl_def.strikethrough,
+  }
+end
+
+--- Whether `hl` is a group name or attributes Neovim accepts. Tried out in a
+--- namespace of its own: only Neovim knows the color names.
+---@internal
+---@param hl any
+---@return boolean
+local function valid_hl(hl)
+  if type(hl) == 'table' then
+    local probe = vim.api.nvim_create_namespace('ColorMyAsciiProbe')
+    return (pcall(vim.api.nvim_set_hl, probe, 'ColorMyAsciiProbe', hl_attrs(hl)))
+  end
+  return type(hl) == 'string'
+end
+
 --- Create or get a custom highlight group
 ---@internal
 ---@param spec string|ColorMyAscii.CustomHighlight Highlight specification
@@ -291,15 +320,7 @@ local function resolve_highlight(spec)
     :gsub('#', '') -- Remove # from hex colors for group name
 
   if not created_highlight_groups[name] then
-    local attrs = {
-      fg = hl_def.fg,
-      bg = hl_def.bg,
-      bold = hl_def.bold,
-      italic = hl_def.italic,
-      underline = hl_def.underline,
-      undercurl = hl_def.undercurl,
-      strikethrough = hl_def.strikethrough,
-    }
+    local attrs = hl_attrs(hl_def)
     vim.api.nvim_set_hl(0, name, attrs)
     created_highlight_groups[name] = attrs
   end
@@ -415,9 +436,20 @@ local function build_unique_keyword_lookup()
   return lookup
 end
 
+--- Whether a language definition can go into the keyword lookups.
+---@internal
+---@param def any
+---@return boolean
+local function valid_language(def)
+  return type(def) == 'table'
+    and type(def.words) == 'table'
+    and (def.unique_words == nil or type(def.unique_words) == 'table')
+    and valid_hl(def.hl)
+end
+
 ---@internal
 --- Drop the entries of `groups`, `keywords` and `overrides` the lookup builders
---- could not digest (a group without `chars`/`hl`, a language without `words`,
+--- could not digest (a group without `chars`/`hl`, a language without `words`, a color Neovim does not know,
 --- a non-table where a definition belongs, an override that is neither a
 --- highlight name nor an attribute table), and say so. The schema leaves these
 --- name-keyed tables open, and a thrown error in `on_change` would otherwise
@@ -447,14 +479,12 @@ local function drop_invalid_definitions(cfg, found)
     end
   end
   prune('groups', function(def)
-    return type(def) == 'table' and type(def.chars) == 'string' and def.hl ~= nil
+    return type(def) == 'table' and type(def.chars) == 'string' and valid_hl(def.hl)
   end, '{ chars = "...", hl = ... }')
   prune('keywords', function(def)
-    return type(def) == 'table' and type(def.words) == 'table' and def.hl ~= nil
+    return valid_language(def)
   end, '{ words = {...}, hl = ... }')
-  prune('overrides', function(hl)
-    return type(hl) == 'string' or type(hl) == 'table'
-  end, 'a highlight group name or attribute table')
+  prune('overrides', valid_hl, 'a highlight group name or attribute table')
 end
 
 --- Merge user-declared `config.languages` into `current_config.keywords` - the
@@ -475,7 +505,7 @@ local function merge_user_languages(cfg)
   local errors = {}
   local valid = {}
   for lang_name, lang_def in pairs(user_languages) do
-    if type(lang_def) == 'table' and type(lang_def.words) == 'table' and lang_def.hl ~= nil then
+    if valid_language(lang_def) then
       valid[lang_name] = lang_def
     else
       table.insert(
@@ -565,6 +595,10 @@ local function get_store()
         found[#found + 1] = err
       end
       -- A custom highlight spec becomes a real, named group
+      if cfg.default_text_hl and not valid_hl(cfg.default_text_hl) then
+        found[#found + 1] = 'default_text_hl is no highlight group name or valid attribute table, ignoring it'
+        cfg.default_text_hl = nil
+      end
       if cfg.default_text_hl then
         cfg.default_text_hl = resolve_highlight(cfg.default_text_hl)
       end
