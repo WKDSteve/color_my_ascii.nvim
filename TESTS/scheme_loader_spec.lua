@@ -112,4 +112,37 @@ return function(H)
     ok(pcall(config.setup, { scheme = name }), name .. ' merges into the configuration')
   end
   config.setup({})
+
+  -- ------------------------------------------------- switching between schemes
+  --
+  -- What a scheme sets ends with it: switching to B gives B, whatever was on before.
+  do
+    local schemes = require('color_my_ascii.commands.schemes')
+    local all_names = schemes.get_scheme_names()
+    local USER = { overrides = { ['§'] = 'Todo' }, visible_range = { enable = true } }
+    local function state()
+      local live = config.get()
+      return vim.inspect({ config.char_lookup, live.default_text_hl, live.groups, live.overrides, live.visible_range })
+    end
+    local left = {}
+    H.capture_notify(function()
+      for _, to in ipairs(all_names) do
+        config.setup(USER)
+        schemes.switch_scheme(to)
+        local direct = state()
+        for _, from in ipairs(all_names) do
+          config.setup(USER)
+          schemes.switch_scheme(from)
+          schemes.switch_scheme(to)
+          if state() ~= direct then
+            left[#left + 1] = from .. ' > ' .. to
+          end
+        end
+      end
+    end)
+    eq(table.concat(left, ', '), '', 'nothing of the scheme before is left')
+    eq(config.get().overrides['§'], 'Todo', "the user's own options stay through all switches")
+    eq(config.get().visible_range.enable, true, 'so does another one')
+    config.setup({})
+  end
 end

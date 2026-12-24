@@ -582,10 +582,22 @@ local function get_store()
   return store
 end
 
+--- The table the last `setup()` was called with.
+---@type table|nil
+local last_opts = nil
+
+--- The options of the last `setup()` call as they were passed (same table), nil
+--- if there were none.
+---@return table|nil
+function M.last_opts()
+  return last_opts
+end
+
 --- Setup the configuration with user options
 ---@param opts? ColorMyAscii.Config|{scheme: string} User configuration to merge with defaults
 function M.setup(opts)
   generation = generation + 1
+  last_opts = type(opts) == 'table' and opts or nil
 
   -- Both bundled loaders return non-fatal error/warning lists rather than
   -- notifying themselves - setup() is the boundary that decides whether and

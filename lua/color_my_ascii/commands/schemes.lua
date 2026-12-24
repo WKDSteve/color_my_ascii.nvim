@@ -17,29 +17,31 @@ function M.get_scheme_names()
   return vim.deepcopy(SCHEME_NAMES)
 end
 
---- Apply `scheme_tbl` on top of the user's *current* configuration, not a
---- bare defaults + scheme merge: `config.setup()` always rebuilds
---- current_config from scratch, so calling it with just the scheme table
---- would silently reset every option the user passed to their own setup()
---- that the scheme doesn't mention -- fence_line_highlight, comment_ascii,
---- custom languages, treesitter, menu, keymaps, and so on (LUA-87).
+--- The options `apply_scheme` passed to `setup()` last, and the user's own ones
+--- they were built from.
+---@type table|nil, table|nil
+local applied, own_opts
+
+--- Apply `scheme_tbl` on top of what the user passed to their own `setup()`:
+--- just the scheme table would reset every option it doesn't mention --
+--- fence_line_highlight, comment_ascii, custom languages, treesitter, menu,
+--- keymaps, and so on (LUA-87).
+---
+--- Not on top of the *current* configuration: that one still holds the scheme
+--- before, and whatever the new one doesn't set (nord's `overrides`, the
+--- characters matrix gives its groups, a `default_text_hl`) would stay, for this
+--- switch and all after it.
 ---@internal
 ---@param scheme_tbl table
 ---@param name? string Scheme name to record on the merged config
 local function apply_scheme(scheme_tbl, name)
-  local current = require('color_my_ascii.config').get()
-  -- No `vim.deepcopy(current)` here: `vim.tbl_deep_extend` already builds a
-  -- fresh result table and never mutates its inputs (verified -- a shared
-  -- leaf/list value from `current` that survives the merge unchanged is
-  -- returned by reference, exactly as a pre-copy would have left it, at a
-  -- fraction of the cost). `current` is the *live* config -- with the
-  -- hundreds of bundled keyword/group entries it carries, a deep copy on
-  -- every distinct picker selection was pure waste on this hot path
-  -- (PERF-93 already guards call frequency, not per-call cost).
-  local merged = vim.tbl_deep_extend('force', current, scheme_tbl)
-  if name then
-    merged.scheme = name
+  local last = require('color_my_ascii.config').last_opts()
+  if last ~= applied then
+    own_opts = last -- the user called setup() since the last switch
   end
+  local merged = vim.tbl_deep_extend('force', own_opts or {}, scheme_tbl)
+  merged.scheme = name
+  applied = merged
   require('color_my_ascii').setup(merged)
 end
 
