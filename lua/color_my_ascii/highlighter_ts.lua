@@ -136,7 +136,18 @@ function M.highlight_block(bufnr, block, detected_language, namespace)
       local line_content = block.lines[srow + 1]
 
       if line_content then
-        safe_api.set_extmark(bufnr, namespace, abs_line, scol, ecol, '@' .. capture_name, line_content, PRIORITY)
+        -- a comment_ascii line starts behind its comment prefix (see highlighter.highlight_block)
+        local col = block.cols and block.cols[srow + 1] or 0
+        safe_api.set_extmark(
+          bufnr,
+          namespace,
+          abs_line,
+          col + scol,
+          col + ecol,
+          '@' .. capture_name,
+          (' '):rep(col) .. line_content,
+          PRIORITY
+        )
       end
     end
   end)

@@ -49,6 +49,20 @@ function M.cwd_for(bufnr)
   return vim.fn.getcwd()
 end
 
+--- Start `cmd` without a shell. `vim.system` raises when the program cannot be
+--- started (not installed); that becomes a message instead of a stack trace.
+---@param cmd string[]
+---@param opts vim.SystemOpts
+---@param on_exit fun(res: vim.SystemCompleted)
+---@return boolean started
+function M.spawn(cmd, opts, on_exit)
+  local ok, err = pcall(vim.system, cmd, opts, on_exit)
+  if not ok then
+    M.notify(('cannot start %s: %s'):format(tostring(cmd[1]), tostring(err)), vim.log.levels.ERROR)
+  end
+  return ok
+end
+
 --- Fence-language tag -> file extension. Shared by export/open/run.
 ---@type table<string, string>
 local EXT = {

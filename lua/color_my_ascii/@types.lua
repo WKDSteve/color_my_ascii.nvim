@@ -163,6 +163,7 @@
 ---@field end_line integer Ending line number (0-indexed, inclusive)
 ---@field lines string[] Content lines of the block (without fence markers)
 ---@field fence_line string Opening fence line (for language detection)
+---@field cols? integer[] Byte column in the buffer where each entry of `lines` starts (nil = column 0)
 
 --- Rich, language-agnostic fenced-code-block descriptor returned by the public
 --- fence API (`color_my_ascii.api.fences`) and the generic scanners in

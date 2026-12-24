@@ -63,7 +63,7 @@ function M.run(_argv)
   local start_id = api.nvim_buf_set_extmark(buf, ns, block.content_start, 0, {})
   local end_id = api.nvim_buf_set_extmark(buf, ns, block.content_end, 0, {})
 
-  vim.system(vim.deepcopy(cmd), { stdin = input, text = true, cwd = util.cwd_for(buf) }, function(res)
+  local started = util.spawn(vim.deepcopy(cmd), { stdin = input, text = true, cwd = util.cwd_for(buf) }, function(res)
     vim.schedule(function()
       if not api.nvim_buf_is_valid(buf) then
         return
@@ -96,6 +96,10 @@ function M.run(_argv)
       util.notify('formatted ' .. lang .. ' block')
     end)
   end)
+  if not started then
+    pcall(api.nvim_buf_del_extmark, buf, ns, start_id)
+    pcall(api.nvim_buf_del_extmark, buf, ns, end_id)
+  end
 end
 
 return M

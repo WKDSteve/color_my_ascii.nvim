@@ -16,8 +16,8 @@
 ---   -- /ascii
 ---
 --- Returns blocks in the same shape parser.lua's markdown scanner does
---- (start_line/end_line/lines/fence_line), so the existing highlighter
---- highlights them unchanged - see `parser.find_ascii_blocks`, which
+--- (start_line/end_line/lines/fence_line) plus `cols`, the column each content
+--- line starts at behind its comment prefix, which the highlighter adds - see `parser.find_ascii_blocks`, which
 --- dispatches here for buffers whose filetype is in
 --- `config.comment_ascii.filetypes`.
 ---
@@ -57,20 +57,21 @@ end
 ---@param line string
 ---@param prefix string
 ---@return string|nil rest nil if `line` isn't a comment line with this prefix
+---@return integer col Byte column of `rest` in `line` (0-indexed)
 local function strip_comment(line, prefix)
   local indent, rest = line:match('^(%s*)(.*)$')
   if not indent then
-    return nil
+    return nil, 0
   end
   if rest:sub(1, #prefix) ~= prefix then
-    return nil
+    return nil, 0
   end
   rest = rest:sub(#prefix + 1)
   -- drop exactly one conventional space after the comment prefix ("-- text")
   if rest:sub(1, 1) == ' ' then
     rest = rest:sub(2)
   end
-  return rest
+  return rest, #line - #rest
 end
 
 --- Whether a stripped comment line is an opening "ascii" marker.
@@ -106,11 +107,11 @@ function M.find_blocks(bufnr)
   while i <= n do
     local stripped = strip_comment(lines[i], prefix)
     if stripped and is_open_marker(stripped) then
-      local content = {}
+      local content, cols = {}, {}
       local j = i + 1
       local closed = false
       while j <= n do
-        local s = strip_comment(lines[j], prefix)
+        local s, col = strip_comment(lines[j], prefix)
         if not s then
           break -- a non-comment line ends the block unclosed
         end
@@ -119,6 +120,7 @@ function M.find_blocks(bufnr)
           break
         end
         content[#content + 1] = s
+        cols[#cols + 1] = col
         j = j + 1
       end
 
@@ -127,6 +129,7 @@ function M.find_blocks(bufnr)
           start_line = i - 1, -- 0-indexed, matches ColorMyAscii.Block
           end_line = j - 1,
           lines = content,
+          cols = cols, -- where each content line starts, behind the comment prefix
           fence_line = stripped, -- e.g. "ascii-lua", for language_detector's explicit-marker pass
         }
         i = j + 1

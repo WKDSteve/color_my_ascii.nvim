@@ -117,8 +117,11 @@ function M.scan_blocks_heuristic(bufnr, opts)
           -- Reset state
           in_block = false
           open_fence_info = nil
+        elseif open_fence_info and wants_lines(open_fence_info.is_ascii) then
+          -- Fence too short to close the block: it is content, and a row left out
+          -- here would shift the highlighting of every row below it.
+          table.insert(open_fence_info.block_lines, line)
         end
-        -- else: fence too short, treat as content
       end
     elseif in_block and open_fence_info then
       -- Not a fence, and we're in a block: collect line if requested

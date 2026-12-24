@@ -189,10 +189,14 @@ function M.highlight_block(bufnr, block)
 
   for i, line_content in ipairs(block.lines) do
     local line_num = content_start + i - 1
+    -- A comment_ascii line starts behind its comment prefix. Blanks in the prefix's place keep every
+    -- column below a column of the buffer line, and no pass colors a blank.
+    local col = block.cols and block.cols[i] or 0
+    line_content = (' '):rep(col) .. line_content
 
     -- Pass 1: Apply default text highlight to entire line (lowest priority)
     if user_config.default_text_hl then
-      highlight_range(bufnr, line_num, 0, #line_content, user_config.default_text_hl, 'default', line_content)
+      highlight_range(bufnr, line_num, col, #line_content, user_config.default_text_hl, 'default', line_content)
     end
 
     -- Pass 2: Highlight special characters (will override default_text_hl)

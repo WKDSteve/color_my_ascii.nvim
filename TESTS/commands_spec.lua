@@ -104,6 +104,11 @@ return function(H)
 
   -- And it is idempotent: an already-spaced block is a no-op, not two more
   -- rows.
+  -- a shorter fence inside a longer one is content: nothing may be inserted there
+  local nested = { '', '````markdown', 'text', '```lua', 'x', '```', 'more', '````', '' }
+  result = ensure_blank(nested)
+  eq(table.concat(result, '\n'), table.concat(nested, '\n'), 'a nested fence stays as it is')
+
   result, messages = ensure_blank({ '', '```ascii', 'x', '```', '' })
   eq(table.concat(result, '|'), '|```ascii|x|```|', 'an already-spaced block is left alone')
   ok(H.notified(messages, 'No changes needed'), 'and reported as a no-op')

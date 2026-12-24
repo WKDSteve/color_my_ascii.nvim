@@ -216,5 +216,28 @@ return function(H)
     api.nvim_buf_delete(buf, { force = true })
   end
 
+  -- ---- run / format: a program that is not installed is a message -----------
+  do
+    require('color_my_ascii.config').setup({
+      fence_run = { runners = { javascript = 'cma-no-such-program' } },
+      fence_format = { formatters = { javascript = { 'cma-no-such-program' } } },
+    })
+    local buf = md_buf()
+    api.nvim_win_set_cursor(0, { 4, 0 })
+    -- `vim.system` raises for a program it cannot start; no process is needed to see that
+    local system = vim.system
+    vim.system = function(cmd) ---@diagnostic disable-line: duplicate-set-field
+      error('ENOENT: no such file or directory (cmd): ' .. cmd[1])
+    end
+    for _, name in ipairs({ 'run', 'format' }) do
+      local okrun, err = pcall(require('color_my_ascii.commands.fence.' .. name).run, {})
+      ok(okrun, name .. ': a missing program does not raise: ' .. tostring(err))
+    end
+    vim.system = system
+    local ns = api.nvim_create_namespace('ColorMyAsciiFenceFormat')
+    eq(#api.nvim_buf_get_extmarks(buf, ns, 0, -1, {}), 0, 'format: no anchor is left behind')
+    api.nvim_buf_delete(buf, { force = true })
+  end
+
   require('color_my_ascii.config').setup({})
 end

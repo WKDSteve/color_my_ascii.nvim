@@ -130,5 +130,22 @@ return function(H)
     api.nvim_buf_delete(buf, { force = true })
   end
 
+  -- ---- highlighting lands on the art, not on the comment prefix ------------
+  do
+    local cma = require('color_my_ascii')
+    cma.setup({ comment_ascii = { enable = true, filetypes = { 'lua' } }, treesitter = { enabled = false } })
+    local buf = buf_with_cs({ '  -- ascii', '  -- ┌┐', '  -- /ascii' }, '-- %s')
+    vim.bo[buf].filetype = 'lua'
+    vim.bo[buf].commentstring = '-- %s'
+    cma.setup_buffer(buf)
+    local cols = {}
+    local ns = api.nvim_create_namespace('ColorMyAscii')
+    for _, m in ipairs(api.nvim_buf_get_extmarks(buf, ns, { 1, 0 }, { 1, -1 }, { details = true })) do
+      cols[#cols + 1] = { m[3], m[4].end_col }
+    end
+    eq(vim.inspect(cols), vim.inspect({ { 5, 8 }, { 8, 11 } }), 'the marks cover the two corners')
+    api.nvim_buf_delete(buf, { force = true })
+  end
+
   require('color_my_ascii.config').setup({})
 end

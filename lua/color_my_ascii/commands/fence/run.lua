@@ -95,12 +95,15 @@ function M.run(_argv)
   cmd[#cmd + 1] = tmp
 
   util.notify('running ' .. lang .. ' …')
-  vim.system(cmd, { text = true, cwd = util.cwd_for(buf) }, function(res)
+  local started = util.spawn(cmd, { text = true, cwd = util.cwd_for(buf) }, function(res)
     vim.schedule(function()
       pcall(vim.fn.delete, tmp)
       show_output(lang, res)
     end)
   end)
+  if not started then
+    pcall(vim.fn.delete, tmp)
+  end
 end
 
 return M

@@ -26,13 +26,21 @@ function M.ensure_blank_lines()
   -- a blank after it -- for an opening fence that following line is the first
   -- line of content, so the blank was inserted INSIDE the block and the
   -- command mangled the very ASCII art this plugin exists to highlight.
-  local in_block = false
+  --
+  -- `open` is the run of fence characters of the block the walk is in. Only a
+  -- run of the same character, at least as long and with nothing behind it,
+  -- closes it: a shorter fence inside a longer one is content, not a boundary.
+  ---@type string|nil
+  local open = nil
 
   for i = 1, line_count do
     local line = lines[i]
-    local is_fence = line:match('^%s*```') or line:match('^%s*~~~')
+    local fence, rest = line:match('^%s*(```+)(.*)$')
+    if not fence then
+      fence, rest = line:match('^%s*(~~~+)(.*)$')
+    end
 
-    if is_fence and not in_block then
+    if fence and not open then
       -- Opening fence: the blank line belongs before it. Looking at what was
       -- already emitted (rather than at `lines[i - 1]`) keeps this idempotent
       -- when a blank was just inserted.
@@ -41,15 +49,15 @@ function M.ensure_blank_lines()
         changes = changes + 1
       end
       table.insert(new_lines, line)
-      in_block = true
-    elseif is_fence then
+      open = fence
+    elseif fence and open and fence:sub(1, #open) == open and rest:match('^%s*$') then
       -- Closing fence: the blank line belongs after it.
       table.insert(new_lines, line)
       if i < line_count and lines[i + 1] ~= '' then
         table.insert(new_lines, '')
         changes = changes + 1
       end
-      in_block = false
+      open = nil
     else
       table.insert(new_lines, line)
     end

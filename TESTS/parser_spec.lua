@@ -107,6 +107,10 @@ return function(H)
 
   eq(#scan({ '```ascii', '```' }, { lines = 'all' })[1].lines, 0, 'an empty block collects an empty list')
 
+  -- A row left out here would shift the highlighting of every row below it.
+  local short = scan({ '````ascii', 'a', '```', 'b', '````' }, { lines = 'ascii' })
+  eq(table.concat(short[1].lines, '|'), 'a|```|b', 'a too-short fence is collected as content')
+
   -- ---------------------------------------------- find_ascii_blocks_heuristic
 
   local ascii_blocks
