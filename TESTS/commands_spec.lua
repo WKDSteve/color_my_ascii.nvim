@@ -118,6 +118,27 @@ return function(H)
   ok(H.notified(messages, 'No changes needed'), 'a buffer without fences needs nothing')
   eq(table.concat(result, '|'), 'just prose|and more prose', 'and is left untouched')
 
+  -- Text that looks like a fence and is none, and a fence that does not look like one: reading either wrong
+  -- turned inside and outside around for the rest of the buffer.
+  if require('color_my_ascii.parser_ts').markdown_available() then
+    result = ensure_blank({ '```code``` in a sentence', 'text', '```lua', 'a', '```', 'x' })
+    eq(
+      table.concat(result, '|'),
+      '```code``` in a sentence|text||```lua|a|```||x',
+      'inline code at the start of a line opens no block'
+    )
+    result = ensure_blank({ '- ```sh', '  a', '  ```', 'text', '```lua', 'a', '```', 'x' })
+    eq(
+      table.concat(result, '|'),
+      '- ```sh|  a|  ```||text||```lua|a|```||x',
+      'a block behind a list marker: nothing goes into it'
+    )
+    result = ensure_blank({ '> q', '> ```', '> a', '> ```', '> q' })
+    eq(table.concat(result, '|'), '> q|> ```|> a|> ```|> q', 'a quote is not split')
+  else
+    print('n/a  no markdown treesitter parser: list markers and quotes are not read')
+  end
+
   -- --------------------------------------------------------- check-fences
 
   ---@param lines string[]
