@@ -172,7 +172,7 @@ function M.run(argv)
   local tmp = vim.fn.tempname() .. '.' .. util.ext_for(lang)
   vim.fn.writefile(content, tmp)
 
-  vim.cmd(open_cmd .. ' ' .. vim.fn.fnameescape(tmp))
+  require('lib.nvim.buffer.open_literal')(tmp, { cmd = open_cmd })
   local tbuf = api.nvim_get_current_buf()
   if lang ~= '' then
     pcall(function()

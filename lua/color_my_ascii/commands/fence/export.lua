@@ -127,6 +127,28 @@ local function prompt_path(prompt, default, on_input)
   end)
 end
 
+--- Commands `lib.nvim.buffer.open_literal` is asked for; any other one gets the path as its argument as it is.
+local OPENS = { edit = true, split = true, vsplit = true, tabedit = true, drop = true }
+
+--- Open `path` with the configured command, by its real name. The command may have modifiers, a size or a `!`
+--- (`botright vsplit`, `15split`, `edit!`). Raises what Neovim raises.
+---@internal
+---@param open_cmd string
+---@param path string absolute
+local function open_file(open_cmd, path)
+  local parsed, cmd = pcall(api.nvim_parse_cmd, open_cmd .. ' x', {})
+  if not parsed or #cmd.args ~= 1 or cmd.args[1] ~= 'x' or cmd.nextcmd ~= '' then
+    -- Not a command and its modifiers alone, `vsplit +5` for one: only the whole line says what it does.
+    vim.cmd(open_cmd .. ' ' .. vim.fn.fnameescape(path))
+  elseif OPENS[cmd.cmd] and not cmd.range and not cmd.count then
+    require('lib.nvim.buffer.open_literal')(path, { cmd = cmd.cmd, bang = cmd.bang, mods = cmd.mods })
+  else
+    cmd.args = { path }
+    cmd.magic = { file = false, bar = false }
+    api.nvim_cmd(cmd, {})
+  end
+end
+
 --- Actually write `content` to `path` (overwrite already confirmed if needed).
 ---@internal
 ---@param bufnr integer
@@ -168,12 +190,7 @@ local function write_content(bufnr, block, content, path, flags)
     end
   end
   if flags.open or c.open_after then
-    local open_cmd = c.open_cmd or 'vsplit'
-    -- `vim.cmd` is a callable table, not a function: the closure form is what
-    -- `pcall` takes.
-    pcall(function()
-      vim.cmd(open_cmd .. ' ' .. vim.fn.fnameescape(path))
-    end)
+    pcall(open_file, c.open_cmd or 'vsplit', path)
   end
 end
 
