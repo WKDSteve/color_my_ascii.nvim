@@ -30,6 +30,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `:Fence open`: every `:w` replaces the block (the second one used to append the whole text again), `:e` / `:e!` no longer empties the split and ends the session, and a block or buffer that is gone is reported.
+- `:Fence` in list items and quotes: the indent or `> ` in front of every line no longer goes to the interpreter, the formatter, the exported file or the register, and is put back when text returns to the block.
+- `:Fence wrap` / `import` / `format` / `open`: text that holds a fence of its own gets longer fences around it.
+- `:Fence export`: `--replace` after a late answer to the path prompt no longer replaces other lines; the link works with blanks in the path and stays in its list item; an existing file is replaced in one step; `--html` keeps a blank first line.
+- `:Fence yank --ansi` / `export --html`: colors of the current text, and the ones on screen where highlights overlap.
+- `:Fence run` / `format`: work in a buffer whose directory does not exist.
+- `:Fence align`: combining marks and emoji sequences count as one character; a `|` in the text of a `│` box is no edge.
+- `:ColorMyAscii ensure-blank-lines`: no blank lines inside a block after a line such as `` ```code``` in a sentence `` or `` - ```sh ``. The line scanner and `check-fences` no longer take the former for a fence.
+- A line with many repeated keywords, or one very long word, no longer freezes the editor or fills the memory.
+- `` ```c++ `` and `` ```c# `` blocks get their own language instead of C.
+- Switching schemes leaves nothing of the scheme before.
+- One invalid highlight in `languages`, `groups` or `overrides` is left out instead of resetting the whole configuration.
+- A buffer opened while the plugin is switched off is painted when it goes on again.
+- `{count}%` works with the `fence_jump` mapping on `%`.
+- `comment_ascii`: a sentence that starts with "ascii" opens no block; a new filetype is noticed at once.
+- `inspect` / `hover` find characters such as `+` and `-` in their groups.
+- Commands that change text say so in a `nomodifiable` buffer instead of raising.
+
 ---
 
 ## [0.3.0] - 2026-12-24
