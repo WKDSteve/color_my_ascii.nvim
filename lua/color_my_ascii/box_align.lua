@@ -16,8 +16,6 @@
 
 local M = {}
 
-local utf8_char_len = require('lib.lua.strings.utf8').char_len
-
 local CORNERS = {
   ['┌'] = true,
   ['┐'] = true,
@@ -61,21 +59,14 @@ local function col(chars, k)
   return w
 end
 
+--- Split a line into the characters as they stand on screen: a combining mark or
+--- the parts of an emoji sequence belong to the character before them, and only
+--- the whole has a display width.
 ---@internal
 ---@param line string
----@return string[] chars One entry per UTF-8 codepoint
+---@return string[] chars
 local function to_chars(line)
-  local chars = {}
-  local i, n = 1, #line
-  while i <= n do
-    local len = utf8_char_len(line:byte(i))
-    if len < 1 then
-      len = 1
-    end
-    chars[#chars + 1] = line:sub(i, i + len - 1)
-    i = i + len
-  end
-  return chars
+  return vim.fn.split(line, '\\zs')
 end
 
 ---@internal

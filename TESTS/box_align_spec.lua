@@ -181,4 +181,24 @@ return function(H)
     eq(changed, 0, 'empty: no boxes')
     eq(#out, 0, 'empty: no lines')
   end
+
+  -- ---- characters of more than one codepoint --------------------------------
+  do
+    local COMBINING = { '┌────┐', '│ e\204\129e │', '│ ab │', '└────┘' } -- e + U+0301
+    local _, n = align.align(COMBINING)
+    eq(n, 0, 'combining: a mark takes no cell of its own, the box is straight')
+
+    local family = '\240\159\145\168\226\128\141\240\159\145\169\226\128\141\240\159\145\167' -- man ZWJ woman ZWJ girl
+    local out
+    out, n = align.align({ '┌───┐', '│ ' .. family .. ' │', '│ abc │', '└───┘' })
+    eq(n, 1, 'emoji sequence: aligned')
+    ok(out[2]:find(family, 1, true) ~= nil, 'emoji sequence: kept whole')
+    for i = 2, #out do
+      eq(vim.api.nvim_strwidth(out[i]), vim.api.nvim_strwidth(out[1]), 'emoji sequence: row ' .. i .. ' is as wide')
+    end
+
+    local broken = '│ \255\254 │'
+    out = align.align({ '┌──┐', broken, '└──┘' })
+    ok(out[2]:find('\255\254', 1, true) ~= nil, 'bytes that are no UTF-8 survive')
+  end
 end
