@@ -43,7 +43,7 @@ require('color_my_ascii').setup({
 })
 ```
 
-**Default**: `false` (disabled)
+**Default**: `true` (enabled). Some schemes switch it off (`default`, `nord`, `catppuccin`, `solarized`).
 
 ---
 
@@ -59,7 +59,9 @@ The feature highlights the following characters:
 
 ## Highlight Group
 
-Brackets are highlighted with the `Operator` highlight group.
+Brackets have the color of the `operators` group (`Operator`, or what a scheme gives it).
+
+Treesitter colors brackets on its own where it knows the language of the block; that is `treesitter.syntax_highlight`.
 
 ---
 
@@ -69,7 +71,9 @@ Brackets are highlighted with the `Operator` highlight group.
 
 The plugin checks if brackets are already defined in other groups:
 
-**Example 1**: Operators group already contains brackets
+The bundled groups and the schemes contain none, so this is about groups of your own.
+
+**Example 1**: Your operators group contains brackets
 
 ```lua
 groups = {
@@ -79,7 +83,7 @@ groups = {
   }
 }
 ```
-→ `enable_bracket_highlighting` is **ignored** (already defined)
+→ they are colored by the group, whatever `enable_bracket_highlighting` says
 
 **Example 2**: No bracket definition
 

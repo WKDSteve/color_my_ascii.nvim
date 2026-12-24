@@ -22,7 +22,7 @@ return {
       hl = { fg = '#cba6f7' }, -- Catppuccin mauve
     },
     operators = {
-      chars = '+-*/%=<>!&|^~()[]{}:;,.?"\'`@#\\',
+      chars = '+-*/%=<>!&|^~:;,.?"\'`@#\\',
       hl = { fg = '#89dceb' }, -- Catppuccin sky
     },
   },

@@ -23,7 +23,7 @@ return {
       hl = 'Delimiter',
     },
     operators = {
-      chars = '+-*/%=<>!&|^~()[]{}:;,.?"\'`@#\\',
+      chars = '+-*/%=<>!&|^~:;,.?"\'`@#\\',
       hl = 'Operator',
     },
   },

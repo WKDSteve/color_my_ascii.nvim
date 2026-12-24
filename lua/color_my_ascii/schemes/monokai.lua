@@ -22,7 +22,7 @@ return {
       hl = { fg = '#ae81ff' }, -- Monokai purple
     },
     operators = {
-      chars = '+-*/%=<>!&|^~()[]{}:;,.?"\'`@#\\',
+      chars = '+-*/%=<>!&|^~:;,.?"\'`@#\\',
       hl = { fg = '#a6e22e' }, -- Monokai green
     },
   },

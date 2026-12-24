@@ -22,7 +22,7 @@ return {
       hl = { fg = '#e5c07b' }, -- One Dark yellow
     },
     operators = {
-      chars = '+-*/%=<>!&|^~()[]{}:;,.?"\'`@#\\',
+      chars = '+-*/%=<>!&|^~:;,.?"\'`@#\\',
       hl = { fg = '#98c379' }, -- One Dark green
     },
   },

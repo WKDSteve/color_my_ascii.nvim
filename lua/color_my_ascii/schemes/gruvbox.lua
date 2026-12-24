@@ -22,7 +22,7 @@ return {
       hl = { fg = '#d3869b' }, -- Gruvbox purple
     },
     operators = {
-      chars = '+-*/%=<>!&|^~()[]{}:;,.?"\'`@#\\',
+      chars = '+-*/%=<>!&|^~:;,.?"\'`@#\\',
       hl = { fg = '#b8bb26' }, -- Gruvbox green
     },
   },

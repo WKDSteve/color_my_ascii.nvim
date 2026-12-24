@@ -22,7 +22,7 @@ return {
       hl = { fg = '#b48ead' }, -- Nord Aurora (purple)
     },
     operators = {
-      chars = '+-*/%=<>!&|^~()[]{}:;,.?"\'`@#\\',
+      chars = '+-*/%=<>!&|^~:;,.?"\'`@#\\',
       hl = { fg = '#81a1c1' }, -- Nord Frost (blue)
     },
   },

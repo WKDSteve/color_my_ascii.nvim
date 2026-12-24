@@ -355,9 +355,11 @@ local function build_char_lookup()
     end
   end
 
-  -- Step 2: Add brackets if bracket highlighting is enabled AND not already in groups
+  -- Step 2: Add brackets if bracket highlighting is enabled AND not already in groups. No bundled group and no scheme
+  -- lists them, so one that is in a group is there because the user put it there, and keeps its color either way.
   if current_config.enable_bracket_highlighting then
-    local bracket_hl = resolve_highlight('Operator')
+    local operators = current_config.groups.operators
+    local bracket_hl = resolve_highlight(operators and operators.hl or 'Operator')
     local brackets = { '(', ')', '[', ']', '{', '}' }
     for _, bracket in ipairs(brackets) do
       -- Only add if not already defined (groups have priority)

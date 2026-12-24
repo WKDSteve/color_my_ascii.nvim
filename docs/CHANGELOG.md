@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- `enable_bracket_highlighting = false` leaves `()[]{}` plain. They stayed colored, because the operators group and every scheme listed them as well. This also shows in the schemes that switch the option off (`default`, `nord`, `catppuccin`, `solarized`). Brackets in a group or an override of your own keep their color. With the option on they have the color of the `operators` group.
 - A keyword made of symbols (`:=` and `<-` in Go) has one color. Its second character showed the color of the operator.
 - Function names: a name that is a keyword of another language (`process`, `display`, `new` in a C block) is colored as a function. It stayed plain.
 - `default_text_hl`: the first character of a line keeps its own color. The muted text could be drawn over it, for example over the left edge of a box in the schemes that dim the text.
