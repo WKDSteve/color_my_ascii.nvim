@@ -95,8 +95,11 @@ function M.run(argv)
   local content = util.content(buf, block)
   local lang = block.lang or ''
 
-  -- Anchor the interior [content_start, content_end) in the source buffer.
-  local start_id = api.nvim_buf_set_extmark(buf, ns, block.content_start, 0, {})
+  -- Anchor the interior [content_start, content_end) in the source buffer. The
+  -- start mark has left gravity: with the default one, replacing the interior
+  -- moves it behind the new lines, and the next `:w` would append instead of
+  -- replacing.
+  local start_id = api.nvim_buf_set_extmark(buf, ns, block.content_start, 0, { right_gravity = false })
   local end_id = api.nvim_buf_set_extmark(buf, ns, block.content_end, 0, {})
 
   -- Temp file with the language's extension so LSP/tooling attach.
