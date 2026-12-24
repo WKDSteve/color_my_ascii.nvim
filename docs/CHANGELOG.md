@@ -8,19 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Table of content
 
   - [[Unreleased]](#unreleased)
+  - [[0.3.0] - 2026-12-24](#030---2026-12-24)
     - [Added](#added)
     - [Changed](#changed)
     - [Fixed](#fixed)
-  - [[1.0.0] - 2025-01-XX](#100---2025-01-xx)
+  - [[0.2.0] - 2025-12-16](#020---2025-12-16)
     - [Added](#added-1)
     - [Features](#features)
   - [[0.1.0] - Development](#010---development)
     - [Added](#added-2)
   - [Migration Guides](#migration-guides)
-    - [Migrating to 1.1.0](#migrating-to-110)
-    - [Breaking Changes](#breaking-changes)
-  - [Upgrade Instructions](#upgrade-instructions)
-    - [From 0.x to 1.0.0](#from-0x-to-100)
+    - [Migrating from 0.2.0 to 0.3.0](#migrating-from-020-to-030)
   - [Deprecation Warnings](#deprecation-warnings)
   - [Future Plans](#future-plans)
     - [Planned for 1.2.0](#planned-for-120)
@@ -31,6 +29,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ---
 
 ## [Unreleased]
+
+---
+
+## [0.3.0] - 2026-12-24
 
 ### Added
 - `color_my_ascii.highlight` (`api/highlight.lua`): public, stable API for reading the applied highlighting back out as data — `runs_for_block(bufnr, block)` for the painted spans of a fenced block, `attrs_for_group(group)` for a group's resolved attributes (colors as `"#rrggbb"`, styles as booleans, `link=` chains followed, unset attributes left nil). Both read-only and side-effect free; a block this plugin has not painted reports no groups at all, which is the consumer's cue to fall back. Neither computation is new — `highlight_export` has done both for `:Fence export --html` and `:Fence yank --ansi` all along — but they are now a declared surface rather than internals. First consumer: [mdview.nvim](https://github.com/WKDSteve/mdview.nvim)'s `browser.highlighter = "nvim"`, which paints its browser preview with exactly what the buffer shows. See [api.md](api.md#highlight-read-back-api-for-plugin-authors).
@@ -46,40 +48,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `:ColorMyAscii hover` (+ opt-in `hover` keymap action): float showing the applied highlight, config-level group/override, and keyword-language info for the character under the cursor; also copies the same text to a register for pasting into a bug report.
 - `:Fence align` (+ opt-in `fence_align` keymap action): straightens simple box-drawing boxes whose right edge has drifted after hand-editing, widening each box to its own widest row so content is only ever padded, never cut off. Directory-tree connectors and anything that isn't a clean rectangle are left untouched. Algorithm in the new `box_align.lua`.
 - `config.comment_ascii`: opt-in detection/highlighting of explicitly-marked ASCII blocks inside code comments outside markdown (`-- ascii` … `-- /ascii`, using the buffer's own line-comment prefix), activating the plugin on the configured non-markdown filetypes. Highlighting only - the `:Fence` toolkit and fence-line/fence-content background highlighting remain markdown-only.
-- State-based fence parser for accurate block detection
-- Support for tilde fences (`~~~`) in addition to backticks
-- `ColorMyAsciiCheckFences` command to detect unmatched code blocks
-- Comprehensive nil-safety checks throughout parser
-- Support for tracking all code blocks (not just ASCII) to prevent false detection
-- Improved EOF handling with warnings for unclosed blocks
 
 ---
 
 ### Changed
 - Removed the `custom_groups` option and its `ColorMyAscii.CustomGroup` type from the LuaLS annotations. It was never read anywhere, so setting it had no effect; use `overrides` (character to highlight group) or `languages` instead.
 - `plugin/color_my_ascii.lua` no longer calls `setup()` at load. The 31 `languages/*.lua` are loaded by the first `setup()`: the user's own, or a default one that `ensure_setup()` runs when the first markdown buffer is attached (or `highlight_buffer` is called). So a user `setup(opts)` is no longer preceded by a redundant default one. Startup code reads flags through the new `config.peek()` without building the store.
-- Complete rewrite of fence detection logic using state machine approach
-- Parser now tracks all code blocks but only highlights ASCII blocks
-- Empty fences (```` ``` ````) are now contextually interpreted (opening vs closing)
-- Improved language detection to work with new parser architecture
+- **Breaking:** the separate commands are subcommands of `:ColorMyAscii` now, see [Migrating from 0.2.0 to 0.3.0](#migrating-from-020-to-030).
+- **Breaking:** [lib.nvim](https://github.com/WKDSteve/lib.nvim) is a required dependency, and Neovim 0.11 the minimum.
+- Fenced blocks of the known languages (`fence_language_map`: `lua`, `python`, `bash`, ...) are highlighted as well, not only `ascii` ones, and the fence lines and the interior of every block get a background.
 
 ---
 
 ### Fixed
 - Fixed `cache_manager.setup_auto_cleanup()` leaking a new `uv` timer on every call instead of replacing the previous one. Same root cause as the `groups`/`languages` re-glob entry below: `plugin/color_my_ascii.lua` calls `setup()` eagerly with defaults, then a lazy-manager `opts`-driven config call runs it again with the real options — by design, see `init.lua`'s own comment on that. Every other piece `setup()` re-registers (autocmds, the debounce-cleanup autocmd) already cleared its previous registration first; the cache-cleanup timer did not, so each additional `setup()` call (a second lazy-manager pass, or a config reload) left one more 30-second cleanup timer running for the rest of the session, all doing the same redundant sweep. `setup_auto_cleanup()` now stops and closes a still-running timer before starting a new one.
 - Fixed `setup()` re-globbing and re-`require`-ing every file under `groups/` and `languages/` on every call. `plugin/color_my_ascii.lua` calls `setup()` eagerly with no options before any buffer setup; a user's own `config = function() require('color_my_ascii').setup({...}) end` then called it again, redoing that disk I/O and module loading a second time on every single startup even though the bundled groups/languages never depend on user options. The load is now cached after the first call; merging user options, resolving highlights and rebuilding the lookup tables still happens on every `setup()` call, since those *do* depend on the passed options.
-- Fixed incorrect highlighting of text outside ASCII blocks when `treat_empty_fence_as_ascii = true`
-- Fixed closing fences of non-ASCII blocks being misinterpreted as ASCII block starts
-- Fixed parser treating all empty fences as opening fences
-- Fixed nil-safety issues in OpenFenceInfo handling
-- Fixed fence matching to respect fence length (closing >= opening)
+- `comment_ascii` colored the comment prefix instead of the art behind it.
+- `:ColorMyAscii ensure-blank-lines` inserted blank lines into a block that contains shorter fences.
+- Without Treesitter block detection, a shorter fence inside a block shifted the highlighting below it by one row.
+- `:Fence run` / `:Fence format` report a program that is not installed instead of showing a stack trace.
 
 ---
 
-## [1.0.0] - 2025-01-XX
+## [0.2.0] - 2025-12-16
 
 ### Added
 - Initial release
+- State-based fence parser for accurate block detection
+- Support for tilde fences (`~~~`) in addition to backticks
+- `ColorMyAsciiCheckFences` command to detect unmatched code blocks
+- Comprehensive nil-safety checks throughout parser
+- Support for tracking all code blocks (not just ASCII) to prevent false detection
+- Improved EOF handling with warnings for unclosed blocks
 - Automatic detection of ASCII code blocks in Markdown files
 - Support for 10 programming languages (C, C++, Lua, Go, Rust, TypeScript, Python, Bash, Zig, LLVM IR)
 - 5 predefined character groups (Box-Drawing, Blocks, Arrows, Symbols, Operators)
@@ -108,6 +108,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - UTF-8 aware parsing
 - Lazy loading for Markdown files
 - Property-based configuration system
+- Empty fences (```` ``` ````) are interpreted by context (opening vs closing)
 
 ---
 
@@ -123,61 +124,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Migration Guides
 
-### Migrating to 1.1.0
+### Migrating from 0.2.0 to 0.3.0
 
-If you're using `treat_empty_fence_as_ascii = true`:
+1. Add `WKDSteve/lib.nvim` to the dependencies of the plugin spec, see [QUICKSTART.md](QUICKSTART.md#installation).
+2. Commands in mappings and scripts:
 
-#### Before
+| 0.2.0 | 0.3.0 |
+|---|---|
+| `:ColorMyAsciiToggle` | `:ColorMyAscii toggle` |
+| `:ColorMyAsciiDebug` | `:ColorMyAscii debug` |
+| `:ColorMyAsciiCheckFences` | `:ColorMyAscii check-fences` |
+| `:ColorMyAsciiShowConfig` | `:ColorMyAscii show-config` |
+| `:ColorMyAsciiListSchemes` | `:ColorMyAscii schemes list` |
+| `:ColorMyAsciiSwitchScheme {name}` | `:ColorMyAscii schemes switch {name}` |
+| `:ColorMyAsciiSchemes` | `:ColorMyAscii schemes pick` |
+| `:ColorMyAsciiEnsureBlankLines` | `:ColorMyAscii ensure-blank-lines` |
 
-````lua
-require('color_my_ascii').setup({
-  treat_empty_fence_as_ascii = true,
-})
-````
+3. To keep the look of 0.2.0 (no background, only `ascii` and untagged fences are colored):
 
-#### After
+```lua
+opts = {
+  fence_line_highlight = { enable = false },
+  fence_content_highlight = { enable = false },
+}
+```
 
-The behavior is now more robust. Empty fences are correctly interpreted based on context:
-- If outside a block: opening fence
-- If inside a block: closing fence
-
-No configuration changes needed, but behavior is more predictable.
-
----
-
-### Breaking Changes
-
-None in 1.1.0 - fully backward compatible.
-
----
-
-## Upgrade Instructions
-
-### From 0.x to 1.0.0
-
-1. Update plugin via your package manager
-2. Update configuration (optional):
-````lua
--- Old style (still works)
-require('color_my_ascii').setup({
-  enable_keywords = true,
-})
-
--- New style (recommended)
-require('color_my_ascii').setup({
-  enable_keywords = true,
-  enable_function_names = true,
-  enable_bracket_highlighting = true,
-  enable_inline_code = true,
-})
-````
-
-3. Run health check:
-````vim
-:checkhealth color_my_ascii
-````
-
----
+`fence_language_map` is merged with the built-in map, so single languages cannot be taken out of it.
 
 ---
 
