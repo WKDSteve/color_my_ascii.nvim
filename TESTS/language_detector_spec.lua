@@ -123,4 +123,11 @@ return function(H)
   ok(detect({ 'nothing here' }, '```ascii', 'markdown') == nil, 'and nil means "use every language"')
 
   config.setup({})
+
+  eq(detect({ 'x' }, '```c++', 'markdown'), 'cpp', 'the tag is read to its end: c++ is not c')
+  eq(detect({ 'x' }, '```c#', 'markdown'), 'csharp', 'nor is c#')
+  eq(detect({ 'x' }, '```c', 'markdown'), 'c', 'c is')
+  eq(detect({ 'x' }, '```lua{1,2}', 'markdown'), 'lua', 'attributes glued to the tag are still ignored')
+  eq(detect({ 'x' }, '> ```vim', 'markdown'), 'vim', 'a fence in a quote or list item has a tag, too')
+  config.setup({})
 end

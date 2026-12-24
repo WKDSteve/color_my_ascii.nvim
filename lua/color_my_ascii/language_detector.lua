@@ -34,10 +34,11 @@ local function detect_from_fence(fence_line)
 
   -- Pattern 4: standard markdown fence tag resolved via fence_language_map
   -- (e.g., ```vim → "vim", ```vimscript → "vim")
-  local fence_tag = fence_line:match('^%s*[`~]+%s*([%w_]+)')
-  if fence_tag then
-    local fence_map = config.get().fence_language_map
-    if fence_map and fence_map[fence_tag] then
+  -- The whole tag first: "c++" and "c#" are not "c".
+  local fence_map = config.get().fence_language_map or {}
+  for _, pattern in ipairs({ '^[^`~]*[`~]+%s*(%S+)', '^[^`~]*[`~]+%s*([%w_]+)' }) do
+    local fence_tag = fence_line:match(pattern)
+    if fence_tag and fence_map[fence_tag] then
       return fence_map[fence_tag]
     end
   end
