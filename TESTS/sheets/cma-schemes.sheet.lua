@@ -1,5 +1,5 @@
 -- Live check: `:ColorMyAscii schemes list|switch` (task color_my_ascii.nvim/testblatt-bindings-checkliste; the
--- :ColorMyAscii section of BINDINGS-RUNTIME-CHECKLIST.md). `schemes pick` needs telescope and stays by hand.
+-- :ColorMyAscii section of BINDINGS-RUNTIME-CHECKLIST.md). `schemes pick` is in cma-schemes-pick.sheet.lua.
 return {
   id = 'cma.schemes',
   feature = 'cma.schemes',
@@ -21,8 +21,5 @@ return {
       expect = [[_G.noted('Unknown scheme: nosuchscheme') and _G.noted('Available:')]],
       note = 'an unknown name is refused and the choices are named',
     },
-  },
-  manual = {
-    ':ColorMyAscii schemes pick opens the Telescope picker and applying an entry recolours the buffer (needs telescope.nvim)',
   },
 }

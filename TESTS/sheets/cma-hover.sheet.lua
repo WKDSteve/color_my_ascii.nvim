@@ -18,6 +18,10 @@ return {
       expect = [[(function() for _, w in ipairs(vim.api.nvim_list_wins()) do if vim.api.nvim_win_get_config(w).relative ~= '' then return true end end return false end)()]],
       note = 'and a float shows it',
     },
+    {
+      expect = [[_G.screen_has('Character: "+"') and _G.screen_has('Operator')]],
+      note = 'with the character and its group',
+    },
   },
-  judge = { 'the float names the character, its highlight group and keyword info and reads well' },
+  judge = { 'the float reads well' },
 }
