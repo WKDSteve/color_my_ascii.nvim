@@ -35,6 +35,11 @@ local debounce_manager = require('color_my_ascii.debounce_manager')
 local visible_range = require('color_my_ascii.visible_range')
 local safe_api = require('color_my_ascii.utils.safe_api')
 
+--- Buffers that were opened while the plugin was switched off; `toggle()` sets
+--- them up when it goes on again.
+---@type table<integer, true>
+local waiting = {}
+
 --- True once setup() ran (by the user or by ensure_setup()).
 local setup_done = false
 
@@ -178,8 +183,10 @@ end
 function M.setup_buffer(bufnr)
   M.ensure_setup()
   if not state.enabled then
+    waiting[bufnr] = true
     return false, 'Plugin is disabled'
   end
+  waiting[bufnr] = nil
 
   local cfg = require('color_my_ascii.config').get()
 
@@ -371,8 +378,9 @@ function M.toggle_buffer(bufnr)
     return false
   end
 
-  state.buffers[bufnr] = true
-  M.highlight_buffer(bufnr)
+  -- setup_buffer, not just the mark: a buffer that was never set up has nothing
+  -- that repaints it after an edit
+  M.setup_buffer(bufnr)
   notify.info('enabled for this buffer')
   return true
 end
@@ -387,6 +395,12 @@ function M.toggle()
     for bufnr, _ in pairs(state.buffers) do
       if safe_api.is_valid_buffer(bufnr) then
         M.highlight_buffer(bufnr)
+      end
+    end
+    for _, bufnr in ipairs(vim.tbl_keys(waiting)) do
+      waiting[bufnr] = nil
+      if safe_api.is_valid_buffer(bufnr) then
+        M.setup_buffer(bufnr)
       end
     end
     notify.info('enabled')

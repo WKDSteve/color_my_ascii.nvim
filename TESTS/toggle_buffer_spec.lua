@@ -74,4 +74,32 @@ return function(H)
   vim.api.nvim_buf_delete(dead, { force = true })
   local ok = pcall(cma.toggle_buffer, dead)
   H.ok(ok, 'an invalid buffer is reported, not raised')
+
+  -- ------------------------------------------- opened while switched off
+  --
+  -- Both ways into the plugin have to leave a buffer that is painted and that
+  -- is painted again after an edit.
+
+  local function attached(b)
+    local marks = #H.marks(b, 'ColorMyAscii')
+    return marks > 0 and #vim.api.nvim_get_autocmds({ buffer = b, event = 'TextChanged' }) > 0
+  end
+  local function ascii()
+    local b = vim.api.nvim_create_buf(true, false)
+    vim.api.nvim_buf_set_lines(b, 0, -1, false, { '```ascii', '+--+', '```' })
+    return b
+  end
+
+  cma.toggle()
+  local late, gone = ascii(), ascii()
+  cma.setup_buffer(late)
+  cma.setup_buffer(gone)
+  H.eq(#H.marks(late, 'ColorMyAscii'), 0, 'opened while off: not painted')
+  vim.api.nvim_buf_delete(gone, { force = true })
+  cma.toggle()
+  H.ok(attached(late), 'opened while off: painted once the plugin is on again')
+
+  local plain = ascii()
+  cma.toggle_buffer(plain)
+  H.ok(attached(plain), 'a buffer that was never set up follows its edits after toggle_buffer')
 end
