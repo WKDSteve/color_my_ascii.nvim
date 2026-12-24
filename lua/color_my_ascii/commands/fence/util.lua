@@ -142,6 +142,17 @@ function M.notify(msg, level)
   notify.notify(msg, level or vim.log.levels.INFO)
 end
 
+--- Whether the text of `bufnr` can be changed; a message if not.
+---@param bufnr integer
+---@return boolean
+function M.modifiable(bufnr)
+  if vim.bo[bufnr].modifiable then
+    return true
+  end
+  M.notify("the buffer is not modifiable ('nomodifiable')", vim.log.levels.WARN)
+  return false
+end
+
 --- Explicit `cwd` for a child process spawned on behalf of a buffer (SEC-02:
 --- never let a subprocess implicitly inherit whatever the global editor cwd
 --- happens to be — resolve it from the buffer being acted on instead, so a

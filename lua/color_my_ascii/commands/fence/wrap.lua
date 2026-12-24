@@ -12,6 +12,9 @@ local util = require('color_my_ascii.commands.fence.util')
 function M.wrap(argv, ctx)
   local lang = (argv and argv[1]) or ''
   local buf = api.nvim_get_current_buf()
+  if not util.modifiable(buf) then
+    return
+  end
 
   local l1, l2
   if ctx and type(ctx.range) == 'number' and ctx.range > 0 then
@@ -40,6 +43,9 @@ function M.unwrap(_argv)
   local buf, block = util.current_block()
   if not block then
     util.notify('no fenced block under the cursor', vim.log.levels.WARN)
+    return
+  end
+  if not util.modifiable(buf) then
     return
   end
   -- Delete the closing fence first so open_row stays valid.

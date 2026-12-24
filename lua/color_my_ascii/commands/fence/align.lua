@@ -17,6 +17,9 @@ function M.run(_argv)
     util.notify('no fenced block under the cursor', vim.log.levels.WARN)
     return
   end
+  if not util.modifiable(buf) then
+    return
+  end
 
   local content = util.content(buf, block)
   local aligned, changed = require('color_my_ascii.box_align').align(content)

@@ -27,6 +27,9 @@ function M.run(argv)
     util.notify('no fenced block under the cursor', vim.log.levels.WARN)
     return
   end
+  if not util.modifiable(buf) then
+    return
+  end
   local ok, lines = pcall(vim.fn.readfile, path)
   if not ok then
     util.notify('failed to read ' .. path .. ': ' .. tostring(lines), vim.log.levels.ERROR)
