@@ -53,6 +53,23 @@ local function highlight_range(bufnr, line, col_start, col_end, hl_group, contex
   end
 end
 
+--- The different tokens of a line. A keyword is painted wherever it stands in
+--- the line, so a token that is repeated must not come up again: every repetition
+--- would search the whole line and paint all of its places once more.
+---@internal
+---@param text string
+---@return string[]
+local function distinct_tokens(text)
+  local seen, out = {}, {}
+  for _, token in ipairs(parser.tokenize_line(text)) do
+    if not seen[token] then
+      seen[token] = true
+      out[#out + 1] = token
+    end
+  end
+  return out
+end
+
 --- Detect and highlight function names (heuristic: word followed by '(')
 ---@internal
 ---@param bufnr integer Buffer number
@@ -97,7 +114,7 @@ local function highlight_keywords(bufnr, line_num, line_content, detected_langua
     return
   end
 
-  local tokens = parser.tokenize_line(line_content)
+  local tokens = distinct_tokens(line_content)
 
   for _, token in ipairs(tokens) do
     local keyword_langs = config.get_keyword_languages(token)
@@ -319,7 +336,7 @@ function M.highlight_inline_codes(bufnr, range, inline_codes)
 
     -- Pass 4: Highlight keywords in inline code (ALL keywords from ALL languages)
     if user_config.enable_keywords then
-      local tokens = parser.tokenize_line(line_content)
+      local tokens = distinct_tokens(line_content)
 
       for _, token in ipairs(tokens) do
         local keyword_langs = config.get_keyword_languages(token)

@@ -194,10 +194,7 @@ return function(H)
   ok(spans['0-8'] and spans['9-17'], 'both whole-word occurrences are highlighted')
   ok(not spans['19-27'], 'the occurrence inside xzzsharedx is not')
   eq(vim.tbl_count(spans), 2, 'and nothing else is')
-  -- Noted, not a defect: `tokenize_line` does not deduplicate, so a keyword
-  -- occurring N times is scanned N times and each position ends up with N
-  -- stacked extmarks. Visually identical, quadratic in a repetitive line.
-  eq(total, 4, 'each of the two positions carries one mark per occurrence of the token')
+  eq(total, 2, 'each of the two positions carries one mark')
   vim.api.nvim_buf_delete(buf, { force = true })
 
   -- -------------------------------------------------- rejected extmarks
@@ -328,4 +325,20 @@ return function(H)
   vim.api.nvim_buf_delete(ts_buf, { force = true })
 
   config.setup({})
+
+  -- -------------------------------------------------- long lines, repeated words
+  --
+  -- A keyword that stands n times in a line was looked up n times, each time
+  -- painting all n places: n * n marks, millions for a line of a few kB.
+
+  config.setup({ treesitter = NO_TS, languages = { rep = { words = { 'zzrep' }, hl = 'Keyword' } } })
+  local words = ('zzrep '):rep(300)
+  local rep_marks, rep_buf = paint({ '```ascii-rep', words, '```' })
+  eq(count_hl(rep_marks, 'Keyword'), 300, 'a block paints a repeated keyword once per place')
+  vim.api.nvim_buf_delete(rep_buf, { force = true })
+
+  rep_buf = H.scratch('markdown', { '`' .. words .. '`' })
+  highlighter.highlight_inline_codes(rep_buf)
+  eq(count_hl(H.marks(rep_buf, NS), 'Keyword'), 300, 'so does inline code')
+  vim.api.nvim_buf_delete(rep_buf, { force = true })
 end
