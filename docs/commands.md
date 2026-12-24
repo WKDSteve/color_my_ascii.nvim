@@ -77,10 +77,11 @@ language tags.
 | `:Fence align` | Straighten misaligned box-drawing edges in the block |
 
 **export** — path may be quoted or bare (`:Fence export "src/a.js"`,
-`:Fence export 'a b.py'`, `:Fence export a.lua`); omit it for a prompt with a
+`:Fence export 'a b.py'`, `:Fence export a.lua`, `:Fence export a\ b.py`); omit it for a prompt with a
 suggested filename (extension derived from the fence language) + file completion.
 `--open` opens the file after; `--replace` swaps the block for a link reference
-(literate tangle).
+(literate tangle). `~`, `$NAME` and `%NAME%` are replaced, for `import`, too; a
+completed name that holds such text itself is written `\$NAME`.
 
 **export --html / yank --ansi** — export or copy the block's *applied*
 color_my_ascii highlighting instead of plain text, via
