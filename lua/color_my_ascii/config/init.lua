@@ -629,6 +629,11 @@ function M.last_opts()
   return last_opts
 end
 
+--- Whether the store holds a `scheme` layer. Setting a layer rebuilds the whole
+--- config, so `setup()` leaves the layer alone while there is none to take out.
+---@type boolean
+local scheme_layered = false
+
 --- Setup the configuration with user options
 ---@param opts? ColorMyAscii.Config|{scheme: string} User configuration to merge with defaults
 function M.setup(opts)
@@ -670,11 +675,15 @@ function M.setup(opts)
   -- the rebuild would otherwise keep failing every later setup(): start over
   -- from the defaults and let the caller see the error.
   local applied, apply_err = pcall(function()
-    cfg.layer('scheme', scheme_config)
+    if scheme_config ~= nil or scheme_layered then
+      cfg.layer('scheme', scheme_config)
+      scheme_layered = scheme_config ~= nil
+    end
     cfg.setup(user_opts)
   end)
   if not applied then
     pcall(cfg.reset)
+    scheme_layered = false
     error(apply_err, 0)
   end
 

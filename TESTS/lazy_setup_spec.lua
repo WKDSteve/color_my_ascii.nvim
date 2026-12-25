@@ -64,4 +64,39 @@ return function(H)
 
   pcall(vim.api.nvim_buf_delete, buf, { force = true })
   pcall(vim.api.nvim_buf_delete, buf2, { force = true })
+
+  -- Every build of the config fills the lookup tables of all 31 languages:
+  -- setup() without a scheme does it once, not once more for the empty scheme layer
+  unload()
+  local lib_config = require('lib.lua.config')
+  local new, builds = lib_config.new, 0
+  lib_config.new = function(defaults, spec)
+    local on_change = spec.on_change
+    spec.on_change = function(...)
+      builds = builds + 1
+      return on_change(...)
+    end
+    return new(defaults, spec)
+  end
+  local config = require('color_my_ascii.config')
+  local function builds_of(opts)
+    builds = 0
+    config.setup(opts)
+    return builds
+  end
+  local spied, err = pcall(function()
+    eq(builds_of(nil), 1, 'setup() builds the config once')
+    eq(builds_of({ language_detection_threshold = 4 }), 1, 'and once again with options')
+    local plain = vim.inspect(config.char_lookup)
+    config.setup({ scheme = 'matrix' })
+    ok(vim.inspect(config.char_lookup) ~= plain, 'a scheme changes the characters')
+    config.setup({ language_detection_threshold = 4 })
+    eq(vim.inspect(config.char_lookup), plain, 'a setup() without one takes the scheme out again')
+    eq(builds_of({ language_detection_threshold = 4 }), 1, 'and the next one builds once')
+  end)
+  lib_config.new = new
+  unload()
+  if not spied then
+    error(err, 0)
+  end
 end
