@@ -42,7 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `:Fence export` / `import`: a completed path is read back as that very file: blanks as `\ ` (on Windows in quotes: `C:\tmp\ --open` is a directory and a flag there), a set `$NAME` / `%NAME%` in a file name as `\$NAME` / `\%NAME%` (not on Windows, where `\%NAME%` is a separator and the variable), `./` before `~`, a quote or `--`. Completion works inside of quotes, too.
 - `:Fence export` / `import`: completion takes file and folder names literally, and leaves a `$NAME/` or `~/` in front as typed.
 - `:Fence run` / `format`: work in a buffer whose directory does not exist.
-- `:Fence run`: a program that ends after you went on to another window or buffer no longer opens its split there. A message says so.
+- `:Fence run`: a program that ends after you went on to another window or buffer no longer takes the focus. Its split opens below the window of the block.
 - `:Fence align`: combining marks and emoji sequences count as one character; a `|` in the text of a `│` box is no edge.
 - `:Fence open` and `:Fence export --open` open the file by its real name, whatever characters it has.
 - Help tags are generated in a checkout whose directory has special characters in its name, too.

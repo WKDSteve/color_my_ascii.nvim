@@ -807,8 +807,8 @@ Fence Management~
     :Fence run
         Run the block with its language's interpreter and show stdout/stderr in
         a scratch split. Interpreters via |color_my_ascii-config-fence_run|.
-        If you are in another window or buffer when the program ends, no split
-        opens and a message says so.
+        If you are in another window or buffer when the program ends, the
+        split opens below the window of the block and the focus stays.
 
     :Fence format
         Format the block in place with the language's stdin/stdout formatter.
