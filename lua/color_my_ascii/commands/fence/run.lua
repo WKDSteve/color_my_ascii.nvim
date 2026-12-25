@@ -36,13 +36,17 @@ local RUNNERS = {
 
 --- Is the user still where the block was run: in window `win` showing `buf`?
 --- The output split of another run takes the focus itself, so being in one is
---- no moving on, as long as `win` beside it still shows `buf`.
+--- no moving on, as long as `win` beside it still shows `buf`. Having begun to
+--- type or to select is: the split would end it or take the keys.
 ---@internal
 ---@param win integer
 ---@param buf integer
 ---@return boolean
 local function still_here(win, buf)
   if not api.nvim_win_is_valid(win) or api.nvim_win_get_buf(win) ~= buf then
+    return false
+  end
+  if api.nvim_get_mode().mode:sub(1, 1) ~= 'n' then
     return false
   end
   if api.nvim_get_current_win() == win then
@@ -113,7 +117,7 @@ end
 --- `:Fence run` entry point.
 ---
 --- The output belongs to the window and the buffer it was asked in. When the
---- program ends after the user went on to another one, the split opens below the
+--- program ends after the user went on to another one or began to type, the split opens below the
 --- window of the block and does not take the focus.
 ---@param _argv string[] Unused; `:Fence run` takes no arguments.
 function M.run(_argv)

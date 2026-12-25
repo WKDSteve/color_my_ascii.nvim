@@ -1,4 +1,5 @@
--- TESTS/fence_run_late_spec.lua — :Fence run: the program ends after the user went on to another window or buffer.
+-- TESTS/fence_run_late_spec.lua — :Fence run: the program ends after the user went on to another window or buffer, or
+-- began to type.
 --
 -- The split opened there and took the focus. It belongs below the window of the
 -- block, without the focus. No process is started: `vim.system` is replaced, and
@@ -51,7 +52,16 @@ return function(H)
     return at
   end
 
+  local get_mode = api.nvim_get_mode
   local cases = {
+    ['typing in the same window'] = {
+      beside = true,
+      go = function()
+        api.nvim_get_mode = function()
+          return { mode = 'i', blocking = false }
+        end
+      end,
+    },
     ['another window'] = {
       beside = true,
       go = function()
@@ -83,7 +93,9 @@ return function(H)
     },
   }
   for name, case in pairs(cases) do
-    local at = late(case.go)
+    local answered, at = pcall(late, case.go)
+    api.nvim_get_mode = get_mode
+    ok(answered, name .. ': ' .. tostring(at))
     eq(#at.new, 1, name .. ': the output opens')
     local shown = at.new[1]
     eq(api.nvim_buf_get_lines(api.nvim_win_get_buf(shown), 0, 1, false)[1], 'hello', name .. ': with the text')
