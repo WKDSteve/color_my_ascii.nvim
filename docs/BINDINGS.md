@@ -150,7 +150,7 @@ Augroup: `ColorMyAscii`.
 | `FileType` | `markdown` | Setup ASCII art highlighting + buffer-local `:Fence` command for markdown files |
 | `FileType` | `comment_ascii.filetypes` | Setup comment_ascii highlighting for the configured filetypes — only registered when `comment_ascii.enable` is set and `comment_ascii.filetypes` is non-empty |
 
-Three further autocommands are registered directly in `setup()`
+Further autocommands are registered directly in `setup()`
 (`lua/color_my_ascii/init.lua`), since they only make sense once the plugin
 is configured:
 
@@ -159,6 +159,7 @@ is configured:
 | `ColorScheme` | `ColorMyAsciiFenceLineHl` | Re-resolve fence-line highlight groups after a colorscheme change |
 | `ColorScheme` | `ColorMyAsciiHl` | Re-apply dynamically created (fixed-hex) ASCII-art highlight groups after a colorscheme change, so highlighting doesn't go stale after Neovim's implicit `hi clear` |
 | `WinResized`, `VimResized` | `ColorMyAsciiFenceResize` | Recompute the `fence_*_highlight.right_pad` right-edge inset (measured from window width) after a resize; no-op unless a `right_pad` is set |
+| `WinScrolled`, `WinEnter`, `BufWinEnter`, `VimEnter` | `ColorMyAsciiVisibleRange` | Paint the newly visible rows of large buffers; only registered while `visible_range.enable` is set |
 
 ---
 
