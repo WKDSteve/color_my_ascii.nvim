@@ -138,7 +138,8 @@ Setup with defaults:~
     require('color_my_ascii').setup()
 <
 
-Full default configuration:~
+Default configuration (`fence_language_map` and `comment_ascii.filetypes` are
+shortened):~
 >lua
     require('color_my_ascii').setup({
       debug_enabled = false,
@@ -188,10 +189,45 @@ Full default configuration:~
         block_detection = true,
         syntax_highlight = true,
       },
+
+      -- ASCII blocks in code comments, see |color_my_ascii-config-comment_ascii|
+      comment_ascii = { enable = false, filetypes = { 'lua', 'python' } },
+
+      -- Very large buffers, see |color_my_ascii-config-visible_range|
+      visible_range = { enable = false, margin = 200, min_lines = 2000 },
+
+      -- Fence backgrounds, see |color_my_ascii-config-fence_line_highlight|
+      fence_line_highlight = {
+        enable = true, preset = 'auto', open = nil, close = nil,
+        apply_to = 'all', respect_indent = true, right_pad = 1,
+      },
+      fence_content_highlight = {
+        enable = true, preset = nil, hl = nil, shade = 'auto', amount = 6,
+        apply_to = 'all', respect_indent = true, right_pad = 1,
+      },
+
+      -- |:Fence| export, run and format
+      fence_export = {
+        default_dir = 'buffer', open_after = false, open_cmd = 'vsplit',
+        replace = false, replace_format = '[%s](%s)', ext_map = {},
+      },
+      fence_run = { runners = {} },
+      fence_format = { formatters = {} },
+
+      -- Right-click menu, see |color_my_ascii-config-menu|
+      menu = { enable = true },
+      integrations = { ui_menu = true },
     })
 <
 
 Configuration options:~
+
+*color_my_ascii-config-scheme*
+    scheme                  Name of a built-in color scheme to start from
+                            (see |color_my_ascii-schemes|); your other options
+                            are applied on top of it.
+                            Type: string
+                            Default: 'default'
 
 *color_my_ascii-config-overrides*
     overrides               Character-specific highlight overrides
@@ -487,6 +523,22 @@ Configuration options:~
                             Type: table or nil
                             Default: nil (use built-in defaults)
 
+*color_my_ascii-config-visible_range*
+    visible_range           For very large buffers: paint only the rows around
+                            the window(s) and follow the view on scroll.
+                            Type: table { enable, margin, min_lines }
+                            Default: { enable = false, margin = 200,
+                            min_lines = 2000 } (buffers up to `min_lines`
+                            lines are always painted in full)
+
+*color_my_ascii-config-menu*
+    menu / integrations     `menu.enable = false` returns no context-menu
+                            entries to any host; `integrations.ui_menu = false`
+                            only keeps ui.nvim's right-click menu from showing
+                            the ASCII fly-out.
+                            Type: table
+                            Default: { enable = true } / { ui_menu = true }
+
 *color_my_ascii-config-treesitter*
     treesitter              Optional treesitter-based block detection and
                             syntax highlighting.
@@ -703,8 +755,9 @@ Core Commands~
 *:ColorMyAscii*
     Manually trigger highlighting for the current buffer (bare form).
 
-:ColorMyAscii toggle                                  *:ColorMyAscii-toggle*
-    Toggle the plugin on/off.
+:ColorMyAscii toggle [global|buffer]                  *:ColorMyAscii-toggle*
+    Toggle highlighting: `global` (default) in every managed buffer, `buffer`
+    in the current buffer only.
 
 :ColorMyAscii debug                                    *:ColorMyAscii-debug*
     Show basic debug information (languages, groups, features).
@@ -905,6 +958,7 @@ Available actions:~
       keymaps = {
         highlight           = '<leader>ah',  -- :ColorMyAscii
         toggle              = '<leader>at',  -- :ColorMyAscii toggle
+        toggle_buffer       = '<leader>ab',  -- :ColorMyAscii toggle buffer
         schemes             = '<leader>as',  -- :ColorMyAscii schemes pick
         ensure_blank_lines  = '<leader>af',  -- :ColorMyAscii ensure-blank-lines
         show_config         = '<leader>ac',  -- :ColorMyAscii show-config
@@ -920,6 +974,7 @@ Available actions:~
         fence_wrap          = '<leader>fw',  -- :Fence wrap
         fence_unwrap        = '<leader>fu',  -- :Fence unwrap
         fence_align         = '<leader>fg',  -- :Fence align
+        fence_export        = '<leader>fx',  -- :Fence export
       },
     })
 <
@@ -937,9 +992,9 @@ adds behavior, it doesn't take anything away.
 
 Each mapping is set with a `desc`, so which-key.nvim picks them up
 automatically without extra configuration. lib.nvim
-(github.com/WKDSteve/lib.nvim) is a required dependency (the
-|:ColorMyAscii| command itself is built on it); lib.nvim.bindings.keymap specifically
-stays soft-guarded for keymap registration, falling back to vim.keymap.set.
+(github.com/WKDSteve/lib.nvim) is a required dependency: the |:ColorMyAscii|
+command and the keymaps are declared through it, and a mistyped action name is
+reported.
 
 See the plugin's docs/BINDINGS.md for the full cheatsheet of user commands,
 keymap actions, and autocommands.
@@ -1086,6 +1141,16 @@ See docs/schemes.md for a detailed guide.
         local enabled = require('color_my_ascii').toggle()
         print('Plugin enabled:', enabled)
 <
+
+*color_my_ascii.toggle_buffer()*
+    Toggle highlighting for one buffer only. Does nothing but warn while the
+    plugin is disabled globally and the buffer is not highlighted.
+
+    Parameters:~
+        {bufnr}  (integer|nil)  Buffer number (default: current buffer)
+
+    Returns:~
+        boolean  New state (true = highlighted, false = cleared)
 
 *color_my_ascii.get_state()*
     Get the current plugin state.
