@@ -51,11 +51,33 @@ local function still_here(win, buf)
   return vim.b.color_my_ascii_fence_output == true and api.nvim_win_get_tabpage(win) == api.nvim_get_current_tabpage()
 end
 
---- Render an interpreter's stdout/stderr/exit-code into a scratch split.
+--- Open a split on `b` for a user who went on to something else: below `win` if
+--- it still shows `buf`, else at the bottom of the current tab page. The focus
+--- stays where it is.
 ---@internal
+---@param b integer
+---@param win integer
+---@param buf integer
+---@return integer winid
+local function open_beside(b, win, buf)
+  if api.nvim_win_is_valid(win) and api.nvim_win_get_buf(win) == buf then
+    -- raises when `win` is too low to be split
+    local opened, new = pcall(api.nvim_open_win, b, false, { split = 'below', win = win })
+    if opened then
+      return new
+    end
+  end
+  return api.nvim_open_win(b, false, { split = 'below', win = -1 })
+end
+
+--- Render an interpreter's stdout/stderr/exit-code into a scratch split. It gets
+--- the focus only if the user is still where the block was run.
+---@internal
+---@param win integer Where the block was run
+---@param buf integer What `win` showed then
 ---@param lang string
 ---@param res table Completion result from `vim.system` (`stdout`/`stderr`/`code`)
-local function show_output(lang, res)
+local function show_output(win, buf, lang, res)
   local lines = {}
   local function add(s)
     if s and s ~= '' then
@@ -71,22 +93,28 @@ local function show_output(lang, res)
   end
   lines[#lines + 1] = ('[%s · exit %d]'):format(lang, util.exit_code(res))
 
-  vim.cmd('botright split')
   local b = api.nvim_create_buf(false, true)
-  api.nvim_win_set_buf(0, b)
+  local shown
+  if still_here(win, buf) then
+    vim.cmd('botright split')
+    shown = api.nvim_get_current_win()
+    api.nvim_win_set_buf(shown, b)
+  else
+    shown = open_beside(b, win, buf)
+  end
   vim.bo[b].buftype = 'nofile'
   vim.bo[b].bufhidden = 'wipe'
   vim.bo[b].swapfile = false
   vim.b[b].color_my_ascii_fence_output = true
   api.nvim_buf_set_lines(b, 0, -1, false, lines)
-  api.nvim_win_set_height(0, math.min(#lines + 1, 15))
+  api.nvim_win_set_height(shown, math.min(#lines + 1, 15))
 end
 
 --- `:Fence run` entry point.
 ---
 --- The output belongs to the window and the buffer it was asked in. When the
---- program ends after the user went on to another one, no split opens there and
---- takes the focus; a message says so.
+--- program ends after the user went on to another one, the split opens below the
+--- window of the block and does not take the focus.
 ---@param _argv string[] Unused; `:Fence run` takes no arguments.
 function M.run(_argv)
   if not vim.system then
@@ -121,11 +149,7 @@ function M.run(_argv)
   local started = util.spawn(cmd, { text = true, cwd = util.cwd_for(buf) }, function(res)
     vim.schedule(function()
       pcall(vim.fn.delete, tmp)
-      if not still_here(win, buf) then
-        util.notify(('%s finished (exit %d), output not shown since you moved on'):format(lang, util.exit_code(res)))
-        return
-      end
-      show_output(lang, res)
+      show_output(win, buf, lang, res)
     end)
   end)
   if not started then

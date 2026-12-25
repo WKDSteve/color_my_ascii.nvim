@@ -1,7 +1,8 @@
 -- TESTS/fence_run_late_spec.lua — :Fence run: the program ends after the user went on to another window or buffer.
 --
--- The split opened there and took the focus. No process is started: `vim.system`
--- is replaced, and the case decides when the program "ends".
+-- The split opened there and took the focus. It belongs below the window of the
+-- block, without the focus. No process is started: `vim.system` is replaced, and
+-- the case decides when the program "ends".
 ---@diagnostic disable: missing-fields, duplicate-set-field
 
 return function(H)
@@ -12,8 +13,9 @@ return function(H)
 
   --- Run a block, do `meanwhile`, then let the program end.
   ---@param meanwhile fun(asked: integer)
-  ---@return { opened: integer, win: integer, buf: integer, now_win: integer, now_buf: integer, msgs: table }
+  ---@return table at
   local function late(meanwhile)
+    vim.cmd('silent! tabonly!')
     vim.cmd('silent! only!')
     local src = H.scratch('markdown', { '```lua', 'x', '```' })
     vim.bo[src].bufhidden = 'hide'
@@ -32,8 +34,8 @@ return function(H)
     ok(started and finish, 'the program was started: ' .. tostring(err))
 
     meanwhile(asked)
-    local at = { win = api.nvim_get_current_win(), buf = api.nvim_get_current_buf() }
-    local wins = #api.nvim_list_wins()
+    local at = { asked = asked, win = api.nvim_get_current_win(), buf = api.nvim_get_current_buf() }
+    local before = api.nvim_list_wins()
     at.msgs = H.capture_notify(function()
       finish({ code = 3, signal = 0, stdout = 'hello', stderr = '' })
       -- the temp file goes in the same tick in which the output is shown or not
@@ -42,38 +44,65 @@ return function(H)
       end, 10)
     end)
     eq(vim.fn.filereadable(tmp), 0, 'the answer was handled, and the temp file is gone')
-    at.opened = #api.nvim_list_wins() - wins
+    at.new = vim.tbl_filter(function(w)
+      return not vim.tbl_contains(before, w)
+    end, api.nvim_list_wins())
     at.now_win, at.now_buf = api.nvim_get_current_win(), api.nvim_get_current_buf()
     return at
   end
 
   local cases = {
-    ['another window'] = function()
-      vim.cmd('new')
-    end,
-    ['another window on the same buffer'] = function()
-      vim.cmd('split')
-    end,
-    ['another buffer in the same window'] = function(asked)
-      api.nvim_win_set_buf(asked, api.nvim_create_buf(true, false))
-    end,
-    ['the window of the question is closed'] = function(asked)
-      vim.cmd('new')
-      api.nvim_win_close(asked, true)
-    end,
+    ['another window'] = {
+      beside = true,
+      go = function()
+        vim.cmd('new')
+      end,
+    },
+    ['another window on the same buffer'] = {
+      beside = true,
+      go = function()
+        vim.cmd('split')
+      end,
+    },
+    ['another tab page'] = {
+      beside = true,
+      go = function()
+        vim.cmd('tabnew')
+      end,
+    },
+    ['another buffer in the same window'] = {
+      go = function(asked)
+        api.nvim_win_set_buf(asked, api.nvim_create_buf(true, false))
+      end,
+    },
+    ['the window of the question is closed'] = {
+      go = function(asked)
+        vim.cmd('new')
+        api.nvim_win_close(asked, true)
+      end,
+    },
   }
-  for name, meanwhile in pairs(cases) do
-    local at = late(meanwhile)
-    eq(at.opened, 0, name .. ': no split opens')
+  for name, case in pairs(cases) do
+    local at = late(case.go)
+    eq(#at.new, 1, name .. ': the output opens')
+    local shown = at.new[1]
+    eq(api.nvim_buf_get_lines(api.nvim_win_get_buf(shown), 0, 1, false)[1], 'hello', name .. ': with the text')
+    if case.beside then
+      eq(api.nvim_win_get_tabpage(shown), api.nvim_win_get_tabpage(at.asked), name .. ': in the tab page of the block')
+      local below = api.nvim_win_call(at.asked, function()
+        return vim.fn.win_getid(vim.fn.winnr('j'))
+      end)
+      eq(below, shown, name .. ': below the window of the block')
+    end
     eq(at.now_win, at.win, name .. ': the focus stays')
     eq(at.now_buf, at.buf, name .. ': the buffer stays')
-    eq(#at.msgs, 1, name .. ': one message')
-    ok(H.notified(at.msgs, 'lua finished (exit 3), output not shown'), name .. ': ' .. vim.inspect(at.msgs))
+    eq(#at.msgs, 0, name .. ': no message')
   end
 
   -- Still there: the split opens as before.
   local at = late(function() end)
-  eq(at.opened, 1, 'nothing changed: the split opens')
+  eq(#at.new, 1, 'nothing changed: the split opens')
+  eq(at.now_win, at.new[1], 'nothing changed: with the focus')
   eq(#at.msgs, 0, 'nothing changed: no message')
   eq(api.nvim_buf_get_lines(0, 0, 1, false)[1], 'hello', 'nothing changed: with the output')
 
@@ -82,6 +111,7 @@ return function(H)
   ---@return integer opened Windows the second one opened
   ---@return table msgs
   local function twice(between)
+    vim.cmd('silent! tabonly!')
     vim.cmd('silent! only!')
     local src = H.scratch('markdown', { '```lua', 'x', '```' })
     vim.bo[src].bufhidden = 'hide'
@@ -122,9 +152,11 @@ return function(H)
   opened, msgs = twice(function(asked)
     api.nvim_win_set_buf(asked, api.nvim_create_buf(true, false))
   end)
-  eq(opened, 0, 'two runs, the window of the question shows another buffer: no split opens')
-  ok(H.notified(msgs, 'output not shown'), 'two runs, another buffer: ' .. vim.inspect(msgs))
+  eq(opened, 1, 'two runs, the window of the question shows another buffer: the second output opens')
+  eq(#msgs, 0, 'two runs, another buffer: no message')
+  eq(api.nvim_buf_get_lines(0, 0, 1, false)[1], 'run 1', 'two runs, another buffer: the focus stays')
 
+  vim.cmd('silent! tabonly!')
   vim.cmd('silent! only!')
   config.setup({})
 end
