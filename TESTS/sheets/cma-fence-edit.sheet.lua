@@ -18,8 +18,10 @@ return {
       _G.read = function(name) return vim.fn.filereadable(name) == 1 and table.concat(vim.fn.readfile(name), '|') or nil end
       _G.md = _G.boot({ 'before', 'a = 1', 'b = 2', 'after' })
       _G.is = function(want) return table.concat(vim.api.nvim_buf_get_lines(_G.md, 0, -1, false), '|') == want end
+      -- the question holds the path of the temp folder and wraps where that is long
       _G.asks = function(text)
-        return vim.api.nvim_win_get_config(0).relative ~= '' and _G.buftext():find(text, 1, true) ~= nil
+        local shown = _G.buftext():gsub('%s+', ' ')
+        return vim.api.nvim_win_get_config(0).relative ~= '' and shown:find(text, 1, true) ~= nil
       end]],
       note = 'a markdown buffer without a fence, two files beside it',
     },
