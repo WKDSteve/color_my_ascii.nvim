@@ -107,6 +107,29 @@ require('color_my_ascii').setup({
     respect_indent = true, -- as fence_line_highlight.respect_indent, for the interior
     right_pad = 1,         -- as fence_line_highlight.right_pad, for the interior
   },
+
+  -- `:Fence export` / `run` / `format` (see commands.md and FEATURES/FENCES.md)
+  fence_export = {
+    default_dir = 'buffer',          -- 'buffer' | 'cwd'
+    open_after = false,
+    open_cmd = 'vsplit',             -- 'edit' | 'split' | 'vsplit' | 'tabedit'
+    replace = false,
+    replace_format = '[%s](%s)',     -- (filename, relpath)
+    ext_map = {},                    -- language tag -> file extension
+  },
+  fence_run = { runners = {} },        -- language tag -> interpreter (string or string[])
+  fence_format = { formatters = {} },  -- language tag -> formatter argv (string[])
+
+  -- Optional keymaps (action name -> lhs), off by default; see commands.md
+  keymaps = false,
+
+  -- Overrides for the cache/debounce managers; nil = built-in values
+  cache = nil,
+  debounce = nil,
+
+  -- Right-click menu entries, and whether ui.nvim's menu composes them
+  menu = { enable = true },
+  integrations = { ui_menu = true },
 })
 ````
 
