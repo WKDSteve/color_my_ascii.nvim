@@ -48,9 +48,12 @@ for the full list.
 
 ### With lazy.nvim
 
+`version = "*"` loads the newest release tag; without that line lazy.nvim loads the `main` branch.
+
 ```lua
 {
   "WKDSteve/color_my_ascii.nvim",
+  version = "*",
   ft = "markdown",
   dependencies = { "WKDSteve/lib.nvim" }, -- required
   opts = {},
