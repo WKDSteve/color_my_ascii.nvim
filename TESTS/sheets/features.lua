@@ -76,7 +76,7 @@ return {
   },
   {
     id = 'cma.fence-edit',
-    title = ':Fence import, lang, select and wrap change the block or the fence in place',
+    title = ':Fence import, lang, select, wrap and unwrap change the block or the fence in place',
     docs = 'docs/FEATURES/FENCES.md',
     perf = 'skip:no process: buffer edits in the editor',
   },
