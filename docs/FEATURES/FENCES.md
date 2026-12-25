@@ -169,7 +169,9 @@ in the split syncs the edited content back into the fence.
 
 `:Fence run` runs the block with its language's interpreter and shows output
 in a scratch split (`fence_run.runners`, merged on top of built-ins like
-`python3`/`node`/`lua`/`bash`/`ruby`/`go run`). `:Fence format` formats the
+`python3`/`node`/`lua`/`bash`/`ruby`/`go run`). If you are in another window or
+buffer when the program ends, no split opens and a message says so.
+`:Fence format` formats the
 block in place with the language's formatter (`fence_format.formatters`,
 merged on top of `stylua`/`black`/`prettier`/`gofmt`/`shfmt`/`rustfmt`).
 

@@ -65,12 +65,17 @@ local function show_output(lang, res)
 end
 
 --- `:Fence run` entry point.
+---
+--- The output belongs to the window and the buffer it was asked in. When the
+--- program ends after the user went on to another one, no split opens there and
+--- takes the focus; a message says so.
 ---@param _argv string[] Unused; `:Fence run` takes no arguments.
 function M.run(_argv)
   if not vim.system then
     util.notify('`:Fence run` needs Neovim 0.10+ (vim.system)', vim.log.levels.WARN)
     return
   end
+  local win = api.nvim_get_current_win()
   local buf, block = util.current_block()
   if not block then
     util.notify('no fenced block under the cursor', vim.log.levels.WARN)
@@ -98,6 +103,10 @@ function M.run(_argv)
   local started = util.spawn(cmd, { text = true, cwd = util.cwd_for(buf) }, function(res)
     vim.schedule(function()
       pcall(vim.fn.delete, tmp)
+      if api.nvim_get_current_win() ~= win or api.nvim_get_current_buf() ~= buf then
+        util.notify(('%s finished (exit %d), output not shown since you moved on'):format(lang, util.exit_code(res)))
+        return
+      end
       show_output(lang, res)
     end)
   end)
