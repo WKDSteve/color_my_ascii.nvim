@@ -77,6 +77,54 @@ return function(H)
   eq(#at.msgs, 0, 'nothing changed: no message')
   eq(api.nvim_buf_get_lines(0, 0, 1, false)[1], 'hello', 'nothing changed: with the output')
 
+  -- Two runs from one window: the split of the first takes the focus, which is not the user moving on.
+  ---@param between fun(asked: integer) What happens after the first program ended
+  ---@return integer opened Windows the second one opened
+  ---@return table msgs
+  local function twice(between)
+    vim.cmd('silent! only!')
+    local src = H.scratch('markdown', { '```lua', 'x', '```' })
+    vim.bo[src].bufhidden = 'hide'
+    api.nvim_win_set_cursor(0, { 2, 0 })
+    local asked, system, runs = api.nvim_get_current_win(), vim.system, {}
+    vim.system = function(cmd, _, on_exit)
+      runs[#runs + 1] = { tmp = cmd[#cmd], finish = on_exit }
+      return {}
+    end
+    local started, err = pcall(H.capture_notify, function()
+      require('color_my_ascii.commands.fence.run').run({})
+      require('color_my_ascii.commands.fence.run').run({})
+    end)
+    vim.system = system
+    ok(started and #runs == 2, 'both programs were started: ' .. tostring(err))
+
+    local function finish(n)
+      runs[n].finish({ code = 0, signal = 0, stdout = 'run ' .. n, stderr = '' })
+      vim.wait(2000, function()
+        return vim.fn.filereadable(runs[n].tmp) == 0
+      end, 10)
+    end
+    finish(1)
+    eq(api.nvim_buf_get_lines(0, 0, 1, false)[1], 'run 1', 'two runs: the first output has the focus')
+    between(asked)
+    local wins = #api.nvim_list_wins()
+    local msgs = H.capture_notify(function()
+      finish(2)
+    end)
+    return #api.nvim_list_wins() - wins, msgs
+  end
+
+  local opened, msgs = twice(function() end)
+  eq(opened, 1, 'two runs: the second output opens, too')
+  eq(#msgs, 0, 'two runs: no message')
+  eq(api.nvim_buf_get_lines(0, 0, 1, false)[1], 'run 2', 'two runs: it is the second one')
+
+  opened, msgs = twice(function(asked)
+    api.nvim_win_set_buf(asked, api.nvim_create_buf(true, false))
+  end)
+  eq(opened, 0, 'two runs, the window of the question shows another buffer: no split opens')
+  ok(H.notified(msgs, 'output not shown'), 'two runs, another buffer: ' .. vim.inspect(msgs))
+
   vim.cmd('silent! only!')
   config.setup({})
 end

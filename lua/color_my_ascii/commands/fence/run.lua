@@ -34,6 +34,23 @@ local RUNNERS = {
   raku = 'raku',
 }
 
+--- Is the user still where the block was run: in window `win` showing `buf`?
+--- The output split of another run takes the focus itself, so being in one is
+--- no moving on, as long as `win` beside it still shows `buf`.
+---@internal
+---@param win integer
+---@param buf integer
+---@return boolean
+local function still_here(win, buf)
+  if not api.nvim_win_is_valid(win) or api.nvim_win_get_buf(win) ~= buf then
+    return false
+  end
+  if api.nvim_get_current_win() == win then
+    return true
+  end
+  return vim.b.color_my_ascii_fence_output == true and api.nvim_win_get_tabpage(win) == api.nvim_get_current_tabpage()
+end
+
 --- Render an interpreter's stdout/stderr/exit-code into a scratch split.
 ---@internal
 ---@param lang string
@@ -60,6 +77,7 @@ local function show_output(lang, res)
   vim.bo[b].buftype = 'nofile'
   vim.bo[b].bufhidden = 'wipe'
   vim.bo[b].swapfile = false
+  vim.b[b].color_my_ascii_fence_output = true
   api.nvim_buf_set_lines(b, 0, -1, false, lines)
   api.nvim_win_set_height(0, math.min(#lines + 1, 15))
 end
@@ -103,7 +121,7 @@ function M.run(_argv)
   local started = util.spawn(cmd, { text = true, cwd = util.cwd_for(buf) }, function(res)
     vim.schedule(function()
       pcall(vim.fn.delete, tmp)
-      if api.nvim_get_current_win() ~= win or api.nvim_get_current_buf() ~= buf then
+      if not still_here(win, buf) then
         util.notify(('%s finished (exit %d), output not shown since you moved on'):format(lang, util.exit_code(res)))
         return
       end
