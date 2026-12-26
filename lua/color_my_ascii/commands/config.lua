@@ -69,7 +69,6 @@ function M.show_config()
 
   -- Highlights
   tbl_insert(lines, '## Highlights')
-  tbl_insert(lines, str_format('  Default highlight: %s', cfg.default_hl))
   tbl_insert(lines, str_format('  Default text highlight: %s', cfg.default_text_hl or 'none'))
   tbl_insert(lines, str_format('  Custom overrides: %d', vim.tbl_count(cfg.overrides)))
   tbl_insert(lines, '')

@@ -28,6 +28,8 @@ return function(H)
   ok(H.notified(seen, '## Languages'), 'with a languages section')
   ok(H.notified(seen, '## Character Groups'), 'and a character groups section')
   ok(H.notified(seen, 'Threshold'), 'and the detection threshold while detection is on')
+  ok(not H.notified(seen, 'Default highlight'), 'not the option default_hl, which has no effect')
+  ok(H.notified(seen, 'Default text highlight'), 'but the one that colors the text')
 
   config.setup({ enable_language_detection = false })
   seen = H.capture_notify(function()
