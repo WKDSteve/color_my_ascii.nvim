@@ -14,7 +14,7 @@ This guide explains how to customize keyword highlighting for programming langua
     - [Detection Threshold](#detection-threshold)
   - [Disabling Keywords](#disabling-keywords)
   - [Practical Examples](#practical-examples)
-    - [Adding Swift Support](#adding-swift-support)
+    - [Replacing the Swift Keywords](#replacing-the-swift-keywords)
     - [Custom Highlight per Language](#custom-highlight-per-language)
     - [Minimal Keyword Set](#minimal-keyword-set)
   - [Language Priority](#language-priority)
@@ -55,9 +55,9 @@ Define keywords for a language not included by default:
 ```lua
 require('color_my_ascii').setup({
   keywords = {
-    ruby = {
-      words = { 'def', 'class', 'module', 'end', 'if', 'else' },
-      unique_words = { 'def', 'end' },  -- For language detection
+    nim = {
+      words = { 'proc', 'func', 'let', 'var', 'discard', 'nil' },
+      unique_words = { 'discard' },  -- For language detection
       hl = 'Function',
     }
   }
@@ -107,7 +107,8 @@ require('color_my_ascii').setup({
 })
 ```
 
-This replaces the default Lua keyword configuration.
+This replaces the built-in Lua `words` and `hl`; fields you leave out (here
+`unique_words`) stay as built in.
 
 ---
 
@@ -136,8 +137,8 @@ The plugin uses `unique_words` for automatic language detection:
 
 ```ascii
 ┌─────────────────┐
-│ def hello()     │  ← Detects Ruby (def is unique)
-│   puts "Hi"     │
+│ unless ready    │  ← Detects Ruby (unless, retry are unique)
+│   retry         │
 │ end             │
 └─────────────────┘
 ```
@@ -179,7 +180,7 @@ No keyword highlighting here
 
 ## Practical Examples
 
-### Adding Swift Support
+### Replacing the Swift Keywords
 
 ```lua
 require('color_my_ascii').setup({
@@ -241,8 +242,9 @@ require('color_my_ascii').setup({
 When multiple languages match, the plugin uses:
 
 1. **Explicit marker** (highest priority)
-2. **Unique keyword count** (heuristic)
-3. **First match** (fallback)
+2. **Unique keyword count** (heuristic; at least
+   `language_detection_threshold`, ties go to the higher total keyword count)
+3. **Buffer filetype** (fallback)
 
 Example:
 
@@ -251,7 +253,8 @@ int x = 42;  ← Uses C keywords (explicit)
 ```
 
 ```ascii
-func main() {  ← Detects Go (unique keyword "func")
+func main() {  ← Detects Go (two unique words: "func", "defer")
+  defer close()
 }
 ```
 
@@ -304,7 +307,7 @@ require('color_my_ascii').setup({
   keywords = {
     lua = {
       words = { 'function', 'local', 'end' },
-      hl = { fg = '#88c0d0', bold = true },  -- Override Nord color
+      hl = { fg = '#88c0d0', bold = true },  -- Own color for Lua keywords
     }
   }
 })
@@ -371,6 +374,7 @@ Verify syntax:
 ## See Also
 
 - [Language Detection](../FEATURES/LANGUAGES.md#automatic-language-detection) — how detection works
+- [Custom Languages](../languages.md#custom-languages) — `languages`, which replaces an entry wholesale
 - [Custom Colors](custom-colors.md) - Styling keywords
 - [Built-in Languages](../languages.md) - Default language support
 

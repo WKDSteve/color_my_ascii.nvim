@@ -90,11 +90,11 @@ Add custom groups for specific use cases:
 require('color_my_ascii').setup({
   groups = {
     my_stars = {
-      chars = "★☆✦✧✶",
+      chars = "✩✪✫✬✭",
       hl = { fg = '#ffff00', bold = true },
     },
     my_math = {
-      chars = "∑∏∫√∞",
+      chars = "±×÷∂∇",
       hl = { fg = '#00ffff', italic = true },
     },
   }
@@ -198,7 +198,7 @@ require('color_my_ascii').setup({
 require('color_my_ascii').setup({
   groups = {
     math = {
-      chars = "∑∏∫√∞≈≠≤≥±×÷",
+      chars = "±×÷∂∇∆",
       hl = { fg = '#00ffff', bold = true },
     }
   }
@@ -264,20 +264,21 @@ require('color_my_ascii').setup({
 
 ## Group Priority
 
-When characters overlap between groups, the **last defined group wins**:
+When two groups hold the same character, **which one wins is not defined** (Lua
+does not keep the order of the table). Keep groups disjoint, also against the
+built-in ones your groups are merged with, or decide with an override:
 
 ```lua
 require('color_my_ascii').setup({
   groups = {
     group1 = {
       chars = "★☆",
-      hl = 'Keyword',      -- Lower priority
+      hl = 'Keyword',
     },
-    group2 = {
-      chars = "★",         -- Overlaps with group1
-      hl = 'Special',      -- Higher priority - wins!
-    },
-  }
+  },
+  overrides = {
+    ['★'] = 'Special',     -- Wins over any group
+  },
 })
 ```
 
@@ -309,11 +310,17 @@ Overrides have **higher priority** than groups.
 
 ## Disabling Built-in Groups
 
-Replace all built-in groups:
+Your `groups` are merged into the built-in ones by name, so adding a group
+removes none. To switch built-in groups off, empty their `chars`:
 
 ```lua
 require('color_my_ascii').setup({
   groups = {
+    box_drawing = { chars = '' },
+    blocks = { chars = '' },
+    arrows = { chars = '' },
+    symbols = { chars = '' },
+    operators = { chars = '' },
     my_group = {
       chars = "─│┌┐",
       hl = 'Keyword',
@@ -322,23 +329,22 @@ require('color_my_ascii').setup({
 })
 ```
 
-This disables all default groups and uses only your custom groups.
-
 ---
 
 ## Extending Built-in Groups
 
-Load defaults, then add custom groups:
+A new name is added next to the built-in groups; a built-in name (for example
+`arrows`) replaces that group's `chars`, so repeat the characters you keep:
 
 ```lua
-local config = require('color_my_ascii.schemes.default')
-
-config.groups.my_custom = {
-  chars = "★☆✦✧",
-  hl = { fg = '#ffff00' },
-}
-
-require('color_my_ascii').setup(config)
+require('color_my_ascii').setup({
+  groups = {
+    my_custom = {
+      chars = "⌘⌥⇧",
+      hl = { fg = '#ffff00' },
+    },
+  },
+})
 ```
 
 ---
@@ -351,7 +357,7 @@ For readability, build complex char strings:
 local box_chars = {
   -- Light box drawing
   "─", "│", "┌", "┐", "└", "┘",
-  -- Heavy box drawing
+  -- Double box drawing
   "═", "║", "╔", "╗", "╚", "╝",
 }
 
@@ -409,12 +415,16 @@ groups = {
 1. **Group related characters** - easier to maintain
 2. **Use meaningful names** - self-documenting
 3. **Test with real content** - verify coverage
-4. **Consider overlaps** - last definition wins
+4. **Avoid overlaps** - no defined winner between groups
 5. **Start with defaults** - extend rather than replace
 
 ---
 
 ## Common Use Cases
+
+The sets below share characters with built-in groups under other names (for
+example `connections` with `box_drawing`). Use the built-in name, or empty the
+built-in group, for your color to apply reliably.
 
 ### Programming Diagrams
 

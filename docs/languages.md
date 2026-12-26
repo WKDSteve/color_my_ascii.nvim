@@ -16,14 +16,14 @@ standard markdown fence-tag detection for each.
 | Language | Unique Keywords | Example |
 |----------|----------------|---------|
 | C | `restrict`, `_Bool`, `_Complex` | `int`, `void`, `char` |
-| C++ | `class`, `namespace`, `template` | `virtual`, `override`, `nullptr` |
+| C++ | `class`, `typename`, `template` | `virtual`, `override`, `nullptr` |
 | C# | `foreach`, `delegate`, `sealed` | `class`, `async`, `await` |
 | Lua | `then`, `elseif`, `end` | `function`, `local`, `nil` |
 | Go | `func`, `chan`, `defer` | `go`, `:=`, `<-` |
 | Rust | `fn`, `mut`, `impl` | `trait`, `match`, `loop` |
-| TypeScript | `interface`, `namespace` | `async`, `await`, `Promise` |
+| TypeScript | `interface`, `typeof` | `async`, `await`, `Promise` |
 | JavaScript | `console`, `NaN`, `globalThis` | `function`, `async`, `await` |
-| Python | `def`, `elif`, `pass` | `lambda`, `self`, `yield` |
+| Python | `def`, `nonlocal`, `pass` | `lambda`, `self`, `yield` |
 | Bash | `fi`, `esac`, `done` | `if`, `then`, `else` |
 | Zig | `comptime`, `errdefer` | `anytype`, `unreachable` |
 | LLVM IR | `getelementptr`, `phi` | `alloca`, `icmp`, `zext` |
@@ -33,7 +33,7 @@ standard markdown fence-tag detection for each.
 | Ruby | `elsif`, `unless`, `attr_accessor` | `def`, `end`, `module` |
 | Kotlin | `fun`, `companion`, `suspend` | `val`, `var`, `class` |
 | Swift | `guard`, `fileprivate`, `deinit` | `func`, `var`, `let` |
-| Scala | `trait`, `implicit`, `object` | `def`, `val`, `case` |
+| Scala | `implicit`, `object` | `def`, `val`, `case` |
 | Dart | `mixin`, `covariant`, `late` | `void`, `class`, `async` |
 | Elixir | `defmodule`, `defp`, `defmacro` | `def`, `do`, `end` |
 | Haskell | `newtype`, `deriving`, `Maybe` | `data`, `type`, `where` |

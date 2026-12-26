@@ -12,7 +12,8 @@ local items = require("color_my_ascii.integrations.menu").items()
 -- prepend or append `items` to your own menu table, then menu.open(composed)
 ```
 
-Entries appear in Markdown buffers only, mirroring where `:ColorMyAscii` and
+The entries are built with ui.nvim's `ui.contextmenu`; without ui.nvim
+`items()` returns an empty list. Entries appear in Markdown buffers only, mirroring where `:ColorMyAscii` and
 `:Fence` are themselves active, and the `:Fence *` entries are further gated on
 the cursor actually being inside a fenced block — so a right-click never offers a
 fence action with nothing to apply it to. Opt out with `config.menu.enable`.

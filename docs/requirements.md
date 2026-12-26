@@ -10,7 +10,8 @@ Optional, each detected at runtime and degrading to nothing when absent:
 | | |
 | --- | --- |
 | A Treesitter Markdown parser | Sharper fence detection than the line-scan fallback — see [configuration.md](configuration.md) |
-| [ui.nvim](https://github.com/WKDSteve/ui.nvim) | Backs `:ColorMyAscii hover`'s note popup, `:Fence export`'s confirm/input prompts, and the context-menu entries; falls back to a plain float / `vim.ui.*` when absent |
+| [ui.nvim](https://github.com/WKDSteve/ui.nvim) | Backs `:ColorMyAscii hover`'s note popup, `:Fence export`'s confirm/input prompts, and the context-menu entries; popup and prompts fall back to a plain float / `vim.ui.*` when absent, the menu entries are left out |
+| [telescope.nvim](https://github.com/nvim-telescope/telescope.nvim) | `:ColorMyAscii schemes pick`, the live-preview scheme picker |
 | A formatter on `PATH` | `:Fence format` shells out to whatever the block's language declares |
 
 ## See also

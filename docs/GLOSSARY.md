@@ -24,7 +24,7 @@ to read more. How to use the commands is in [commands.md](commands.md).
 | Term | Meaning here | More |
 | --- | --- | --- |
 | **Character group** | Characters that share one highlight: box drawing, blocks, arrows, symbols, operators. | [HIGHLIGHTING.md](FEATURES/HIGHLIGHTING.md#character-groups) |
-| **Override** | A highlight pinned to one character. It wins over groups, keywords and `default_hl`. | [HIGHLIGHTING.md](FEATURES/HIGHLIGHTING.md#custom-highlights--overrides) |
+| **Override** | A highlight pinned to one character. It replaces the colour of the character's group; a keyword that contains the character is painted on top. | [HIGHLIGHTING.md](FEATURES/HIGHLIGHTING.md#custom-highlights--overrides) |
 | **Scheme** | A predefined set of colours, switched with `:ColorMyAscii schemes switch`. | [schemes.md](schemes.md) |
 | **Function name detection** | `name(` is coloured as a function by its shape, without knowing the syntax of the language. | [HIGHLIGHTING.md](FEATURES/HIGHLIGHTING.md#function-name-detection) |
 | **Fence-line highlighting** | The colour of the whole opening and closing line of a block (`fence_line_highlight`). | [configuration.md](configuration.md#fence-line-highlighting) |

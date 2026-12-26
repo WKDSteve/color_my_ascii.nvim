@@ -293,9 +293,8 @@ require('color_my_ascii').setup({
 vim.opt.termguicolors = true
 ```
 
-2. Theme overrides custom highlights:
-   - Load plugin after theme
-   - Use higher priority
+2. Load order does not matter: custom highlights are applied again after every
+   `:colorscheme`.
 
 ---
 

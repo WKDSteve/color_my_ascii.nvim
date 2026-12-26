@@ -47,7 +47,7 @@ require('color_my_ascii').setup({
 })
 ```
 
-**Default**: `false` (disabled)
+**Default**: `true` (enabled). Some schemes switch it off (`default`, `gruvbox`, `solarized`).
 
 ---
 
@@ -97,6 +97,8 @@ end
 ```
 
 This prevents false positives where language keywords appear before parentheses.
+With `enable_keywords = false` there is no keyword list to compare against, so
+`if (` is colored as a function too.
 
 ---
 
@@ -234,7 +236,7 @@ vim.api.nvim_set_hl(0, 'Function', {
 
 Function detection has **minimal overhead**:
 - Simple regex pattern match per line
-- Only executed for lines in ASCII blocks
+- Only executed for lines in ASCII blocks and for inline code spans
 - No complex parsing or AST analysis
 
 For typical documents (<1000 lines), impact is negligible.

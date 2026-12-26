@@ -38,7 +38,7 @@ luacheck lua/ plugin/ TESTS/        # lint
 ## Tests
 
 The headless suite runs in Neovim on [testing.nvim](https://github.com/WKDSteve/testing.nvim),
-with no network or subprocess access:
+with no network access (only the sheets spec starts child editors):
 
 ```sh
 bash scripts/test.sh
@@ -47,8 +47,8 @@ bash scripts/test.sh
 It needs testing.nvim and [lib.nvim](https://github.com/WKDSteve/lib.nvim) —
 set `$TESTING_NVIM_DIR` / `$LIB_NVIM_DIR`, clone them to `.deps/<name>`, or
 check them out next to this repository (a missing one fails loudly, naming all
-searched places). CI runs the same command as a third job alongside stylua and
-luacheck.
+searched places). CI runs `scripts/test.sh ci` on Ubuntu (all steps, stylua and
+luacheck included), Windows and macOS (suite and conformance).
 
 Spec files (`TESTS/*_spec.lua`) are discovered automatically, so a new one runs
 without being registered anywhere. [`TESTS/README.md`](../TESTS/README.md) describes

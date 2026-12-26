@@ -35,7 +35,8 @@ require('color_my_ascii').setup({
   -- Languages" below). Empty by default.
   languages = {},
 
-  -- Default highlighting for unmatched characters
+  -- Accepted but without effect: unmatched characters keep the normal text
+  -- color (use `default_text_hl` to color them)
   default_hl = 'Normal',
 
   -- Optional: Default highlighting for normal text in blocks
@@ -96,7 +97,7 @@ require('color_my_ascii').setup({
 
   -- Full-width background highlight of a fenced block's interior (see
   -- "Fence-content highlighting" below). On by default, independent of
-  -- fence_line_highlight; shades that resolved color darker/lighter.
+  -- fence_line_highlight; shades the fence-line preset's color darker/lighter.
   fence_content_highlight = {
     enable   = true,
     preset   = nil,        -- nil = follow fence_line_highlight.preset
@@ -376,9 +377,10 @@ from column 0:
 ```
 
 **On by default**, independent of fence-line highlighting above. By default it
-shades the *resolved* fence-line color darker (dark backgrounds) or lighter
+shades the fence-line *preset's* color darker (dark backgrounds) or lighter
 (light backgrounds), so the interior reads as a related-but-distinguishable
-tint of its own delimiter lines - no second palette to hand-tune:
+tint of its delimiter lines - no second palette to hand-tune (an `open`/`close`
+override of the fence lines does not change it):
 
 ````lua
 require('color_my_ascii').setup({

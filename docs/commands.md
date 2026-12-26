@@ -203,9 +203,7 @@ it only adds behavior.
 Each mapping is set with a `desc`, so [which-key.nvim](https://github.com/folke/which-key.nvim)
 picks them up automatically without extra configuration.
 [lib.nvim](https://github.com/WKDSteve/lib.nvim) is a required dependency
-(the `:ColorMyAscii` command itself is built on it); `lib.nvim.bindings.keymap`
-specifically stays soft-guarded for keymap registration, falling back to
-`vim.keymap.set` if that particular submodule isn't resolvable.
+(the `:ColorMyAscii` command and the keymap registration are built on it).
 
 See [Bindings Cheatsheet](BINDINGS.md) for the full cheatsheet of user commands,
 keymap actions, and autocommands.

@@ -121,7 +121,7 @@ If brackets are defined in both groups and via `enable_bracket_highlighting`:
 
 **With `enable_bracket_highlighting = true`**:
 - `()`, `{}` are highlighted
-- `if`, `result` as keywords
+- `if` as a keyword
 - `func` as function (if `enable_function_names = true`)
 
 ---
@@ -233,7 +233,9 @@ Only brackets, no other operators:
 
 ```lua
 require('color_my_ascii').setup({
-  groups = {},  -- No predefined groups
+  -- `groups = {}` would change nothing: your groups are merged into the
+  -- built-in ones. Empty the ones you do not want.
+  groups = { operators = { chars = '' } },
   enable_bracket_highlighting = true,
 })
 ```

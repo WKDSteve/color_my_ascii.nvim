@@ -118,12 +118,14 @@ require('color_my_ascii').setup({
 
 ## Priority Order
 
-Highlights are applied in this order (highest to lowest):
+Where several highlights cover the same cell (highest to lowest):
 
-1. **Overrides** (individual characters) - highest priority
-2. **Groups** (character groups)
-3. **Keywords** (language keywords)
-4. **Default** (fallback highlight) - lowest priority
+1. **Keywords** (language keywords), painted on top
+2. **Function names** and **characters**; for a character, an **override**
+   replaces what its group gives it
+3. **`default_text_hl`** - lowest priority
+
+`default_hl` is accepted but has no effect.
 
 Example showing priority:
 

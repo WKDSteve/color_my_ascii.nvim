@@ -20,8 +20,8 @@ chain together and where the sharp edges are.
    tells you both what actually got painted right now and what the config
    *would* paint there — the fastest way to confirm detection did what you
    expected before you keep typing 40 more lines assuming it did.
-4. `` %`` `` (or your bound `fence_jump` key) jumps between the fence's open
-   and close delimiters — useful once a block is long enough that scrolling
+4. `:ColorMyAscii fence-jump` (or your `fence_jump` key, `%` is the suggested
+   one) jumps between the fence's open and close delimiters — useful once a block is long enough that scrolling
    to check the closing fence is annoying.
 
 ## Fence-tag vs. `ascii-` prefix: two ways to get the same coloring
@@ -99,9 +99,9 @@ what they touch:
   while working on a block's *actual code* (not ASCII art, where a real LSP
   buys nothing).
 - `:Fence run` — execute with the language's interpreter, output in a
-  scratch split. Only meaningful for a block whose language resolved to
-  something runnable — an ASCII diagram tagged `ascii-go` will "run" as
-  broken Go, since `run` doesn't distinguish art from code, only language.
+  scratch split. The runner is chosen by the fence tag as written, so an
+  `ascii-go` diagram has none and is refused; a diagram tagged plain `go`
+  will "run" as broken Go.
 - `:Fence format` — format in place with the language's formatter.
 - `:Fence import <file>` — inverse of `export`: replace content from a file.
 - `:Fence align` — straighten a box-drawing box's right edge after
@@ -118,12 +118,11 @@ what they touch:
 
 `:ColorMyAscii hover` on the character that looks wrong → confirm whether
 color_my_ascii or the underlying keyword table is at fault (hover reports
-group membership independent of what's currently painted) → `:Fence yank
---ansi` to grab the colored block exactly as seen on screen → paste into
-whatever chat/issue tracker renders ANSI. `hover`'s own summary is *also*
-copied to the register/clipboard automatically, so the two together give a
-bug report both the visual evidence and the diagnostic text without manually
-transcribing either.
+group membership independent of what's currently painted) → paste hover's
+summary (copied to the unnamed register and the clipboard) into the report →
+then `:Fence yank --ansi`, which overwrites those registers with the colored
+block exactly as seen on screen → paste that into whatever chat/issue tracker
+renders ANSI.
 
 ## Custom languages: `config.languages` vs. editing a built-in file
 

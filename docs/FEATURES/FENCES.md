@@ -36,9 +36,9 @@ are. Starts at the block's indent column and holds `right_pad` off the
 window edge by default (`respect_indent` / `right_pad`, as above);
 `respect_indent = false` paints from column 0. On by default,
 independent of fence-line highlighting; by
-default shades the *resolved* fence-line color darker or lighter
+default shades the fence-line *preset's* color darker or lighter
 (`shade = "auto"`, `amount` 0-100) so the interior reads as a related but
-distinguishable tint. `hl` bypasses shading with a direct override.
+distinguishable tint (an `open`/`close` override does not change it). `hl` bypasses shading with a direct override.
 
 - **Config:** `opts.fence_content_highlight`
 
@@ -204,8 +204,9 @@ fixing that by hand means re-counting columns on every row.
 ### How it works
 
 Detects simple 4-sided boxes (a corner + horizontal run + corner on the top
-and bottom border, a vertical-edge interior in between — light, heavy, or
-rounded Unicode box-drawing, or ASCII `+-|`) and widens every row to the
+and bottom border, a vertical-edge interior in between — light, double, or
+rounded Unicode box-drawing, or ASCII `+-|`; heavy `┏━┓` boxes are not
+detected) and widens every row to the
 box's own widest row. Content is only ever **padded, never cut off**; a
 missing right edge on an interior row is added rather than treated as "not a
 box". Column math uses Neovim's display width (`nvim_strwidth`), so

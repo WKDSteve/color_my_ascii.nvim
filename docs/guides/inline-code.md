@@ -48,7 +48,7 @@ require('color_my_ascii').setup({
 })
 ```
 
-**Default**: `false` (disabled)
+**Default**: `true` (enabled). Some schemes switch it off (`default`, `nord`, `solarized`).
 
 ---
 
@@ -220,7 +220,7 @@ Inline code highlighting scans **every line** in the buffer:
 ### Debouncing
 
 Like ASCII blocks, inline code highlighting is also debounced:
-- 100ms delay after text change
+- 100 ms delay after a text change, longer for large buffers
 - Prevents flickering while typing
 
 ---
@@ -381,21 +381,13 @@ require('color_my_ascii').setup({
 
 For very large files:
 
-1. Disable feature
-2. Or: Only activate for specific buffers
+1. Disable the feature (`enable_inline_code = false`; there is no per-buffer
+   setting)
+2. Or paint only the rows around the window:
 
 ```lua
-vim.api.nvim_create_autocmd('BufEnter', {
-  pattern = '*.md',
-  callback = function()
-    local lines = vim.api.nvim_buf_line_count(0)
-    if lines < 1000 then
-      -- Only activate for small files. Through setup(), not by mutating
-      -- config.get()'s result in place -- that table is a live reference
-      -- shared by every consumer for the rest of the session, not a copy.
-      require('color_my_ascii').setup({ enable_inline_code = true })
-    end
-  end
+require('color_my_ascii').setup({
+  visible_range = { enable = true },
 })
 ```
 

@@ -198,7 +198,7 @@ See [configuration.md](configuration.md#treesitter-integration) for details.
 └─────────────────────┘
 ```
 
-→ Detects Lua through `function`, `local`, `end`
+→ Detects Lua through `local` and `end`
 
 ---
 
@@ -283,7 +283,7 @@ require('color_my_ascii').setup({
 | `matrix` | Green on black | All enabled |
 | `nord` | Blue/Cyan | Function names |
 | `gruvbox` | Warm/Retro | Brackets, Inline |
-| `dracula` | Purple/Pink | All enabled |
+| `dracula` | Purple/Pink | All but empty fences |
 | `catppuccin` | Soft pastel | Functions, Inline |
 | `onedark` | Atom-inspired dark | Functions, Brackets, Inline |
 | `solarized` | Precision colors | Minimal, compatible |
@@ -369,7 +369,8 @@ require('color_my_ascii').setup({
 require('color_my_ascii').setup({
   enable_keywords = false,
   enable_language_detection = false,
-  -- Only character highlighting
+  enable_function_names = false,
+  -- Only character and bracket highlighting
 })
 ```
 
@@ -422,11 +423,8 @@ require('color_my_ascii').setup({
 vim.opt.termguicolors = true
 ```
 
-2. Theme loads after plugin?
-
-```lua
--- In init.lua: Load plugin BEFORE theme
-```
+2. Load order does not matter: the plugin's highlight groups are applied again
+   after every `:colorscheme`.
 
 ---
 

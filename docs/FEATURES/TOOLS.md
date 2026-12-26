@@ -62,8 +62,8 @@ Two deliberate edges: enabling a single buffer while the plugin is globally
 off is **refused** (it would mark the buffer managed and then highlight
 nothing, which reads as a bug rather than a setting), and the per-buffer
 state does not survive a re-attach — the FileType/BufReadPost autocmds call
-`setup_buffer` again. It is for the buffer as it is open now; the
-`filetypes`/`disable` config is the persistent opt-out.
+`setup_buffer` again. It is for the buffer as it is open now; there is no
+persistent per-buffer opt-out.
 
 - **Module:** `commands/debug.lua`, `commands/config.lua`,
   `init.lua` (`toggle`, `toggle_buffer`)
