@@ -233,6 +233,23 @@ Configuration options:~
     overrides               Character-specific highlight overrides
                             Type: table<string, string|table>
 
+*color_my_ascii-config-groups*
+    groups                  Character groups: every character in `chars` is
+                            painted with `hl`. An entry is merged field by
+                            field into the bundled group of the same name.
+                            Type: table<string, { chars, hl }>
+                            Default: the bundled arrows, blocks, box_drawing,
+                            operators and symbols
+
+*color_my_ascii-config-keywords*
+    keywords                Words painted per language. Merged field by field
+                            into the bundled entry of the same name; a `words`
+                            list you give replaces the whole list. An entry of
+                            |color_my_ascii-config-languages| with the same
+                            name wins.
+                            Type: table<string, { words, unique_words?, hl }>
+                            Default: the bundled languages
+
 *color_my_ascii-config-languages*
     languages               Extension point for adding your own language(s)
                             from setup(), without a languages/*.lua file in
@@ -521,6 +538,13 @@ Configuration options:~
 *color_my_ascii-config-cache*
     cache                   Optional override for cache_manager defaults
                             ({ timeout, max_size, enable_stats }).
+                            timeout       ms until a parsed buffer is parsed
+                                          again (default 5000)
+                            max_size      buffers kept; the oldest is dropped
+                                          (default 50)
+                            enable_stats  count hits and misses for
+                                          |color_my_ascii.get_cache_stats()|
+                                          (default false)
                             Type: table or nil
                             Default: nil (use built-in defaults)
 
@@ -529,6 +553,11 @@ Configuration options:~
                             ({ small_file_threshold, medium_file_threshold,
                             small_delay, medium_delay, large_delay,
                             min_delay, max_delay }).
+                            Defaults: 500 and 2000 lines; 100, 200 and 500 ms;
+                            bounds 50 and 1000 ms. Fewer lines than the first
+                            threshold wait small_delay, than the second
+                            medium_delay, more wait large_delay times
+                            lines / medium_file_threshold (at most 3 times).
                             Type: table or nil
                             Default: nil (use built-in defaults)
 

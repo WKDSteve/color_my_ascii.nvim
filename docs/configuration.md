@@ -7,6 +7,7 @@ highlights, and the fence-line / fence-content highlighting features.
 ## Table of content
 
   - [Default Configuration](#default-configuration)
+  - [Groups, keywords, keymaps, cache and debounce](#groups-keywords-keymaps-cache-and-debounce)
   - [Custom Languages](#custom-languages)
   - [Treesitter Integration](#treesitter-integration)
   - [With Color Scheme](#with-color-scheme)
@@ -30,6 +31,11 @@ require('color_my_ascii').setup({
 
   -- Character-specific overrides (highest priority)
   overrides = {},
+
+  -- Character groups and per-language keyword lists. Left out here, you get
+  -- the bundled ones; see "Groups, keywords, keymaps, cache and debounce".
+  -- groups = { operators = { hl = 'Special' } },
+  -- keywords = { lua = { hl = 'Keyword' } },
 
   -- Your own language(s), merged into the built-in set (see "Custom
   -- Languages" below). Empty by default.
@@ -133,6 +139,31 @@ require('color_my_ascii').setup({
   integrations = { ui_menu = true },
 })
 ````
+
+---
+
+## Groups, keywords, keymaps, cache and debounce
+
+| Option | Type | Default | Effect |
+|--------|------|---------|--------|
+| `groups` | `table<string, { chars: string, hl: string\|table }>` | the bundled groups `arrows`, `blocks`, `box_drawing`, `operators`, `symbols` | Every character in `chars` is painted with `hl`; your entry is merged field by field into the bundled one of the same name, so `{ operators = { hl = 'Special' } }` only recolors |
+| `keywords` | `table<string, { words: string[], unique_words?: string[], hl: string\|table }>` | the bundled [languages](languages.md) | Words painted per language; merged field by field like `groups` (a `words` list you give replaces the whole list). To add a language use [`languages`](#custom-languages), which wins over `keywords` for the same name |
+| `keymaps` | `false\|table<string, string>` | `false` | Maps an action name to the key that runs it; the names are listed in [Bindings](BINDINGS.md#keymaps) |
+| `cache.timeout` | `number` (ms) | `5000` | A parsed buffer older than this is parsed again |
+| `cache.max_size` | `number` | `50` | Buffers held in the parse cache; the oldest is dropped when it is full |
+| `cache.enable_stats` | `boolean` | `false` | Counts hits, misses, invalidations and evictions for `get_cache_stats()` |
+| `debounce.small_file_threshold` | `number` (lines) | `500` | Buffers with fewer lines wait `small_delay` before the repaint after a change |
+| `debounce.medium_file_threshold` | `number` (lines) | `2000` | Buffers with fewer lines (and not small) wait `medium_delay` |
+| `debounce.small_delay` | `number` (ms) | `100` | The wait for small buffers |
+| `debounce.medium_delay` | `number` (ms) | `200` | The wait for medium buffers |
+| `debounce.large_delay` | `number` (ms) | `500` | Base wait for larger buffers, multiplied by lines / `medium_file_threshold`, at most by 3 |
+| `debounce.min_delay` | `number` (ms) | `50` | Lower bound of the computed wait |
+| `debounce.max_delay` | `number` (ms) | `1000` | Upper bound of the computed wait |
+
+`cache` and `debounce` are `nil` by default, which means the values above; give
+only the fields you want to change, as numbers above 0 (`enable_stats` as a
+boolean), anything else is ignored. The `debounce` values do not apply to the
+repaint after scrolling with `visible_range`, which waits 50 ms.
 
 ---
 
