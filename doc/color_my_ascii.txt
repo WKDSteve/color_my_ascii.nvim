@@ -146,14 +146,14 @@ shortened):~
       debug_verbose = false,
       scheme = 'default',
 
-      -- Character-specific overrides (highest priority)
+      -- Character-specific overrides (replace the group's color)
       overrides = {},
 
       -- Your own language(s), merged into the built-in set.
       -- See |color_my_ascii-config-languages|.
       languages = {},
 
-      -- Default highlight for unmatched characters
+      -- Accepted but without effect (use default_text_hl)
       default_hl = 'Normal',
 
       -- Optional: default highlight for normal text in blocks
@@ -284,7 +284,8 @@ Configuration options:~
 <
 
 *color_my_ascii-config-default_hl*
-    default_hl              Default highlight for unmatched characters
+    default_hl              Accepted but without effect: unmatched characters
+                            keep the normal text color (see default_text_hl)
                             Type: string or table
                             Default: 'Normal'
 
@@ -452,10 +453,11 @@ Configuration options:~
                             (see above) to a "#rrggbb" background, then
                             blending it toward black or white by `amount`
                             percent - so the block interior reads as a
-                            related-but-distinguishable tint of its own
-                            delimiter lines, without hand-tuning a second
-                            palette per theme. `hl` skips all of that and
-                            sets an explicit look instead.
+                            related-but-distinguishable tint of the delimiter
+                            preset, without hand-tuning a second palette per
+                            theme. An `open`/`close` override of the fence
+                            lines does not change it. `hl` skips all of that
+                            and sets an explicit look instead.
 
                             Example:~
 >lua
@@ -535,7 +537,8 @@ Configuration options:~
     menu / integrations     `menu.enable = false` returns no context-menu
                             entries to any host; `integrations.ui_menu = false`
                             only keeps ui.nvim's right-click menu from showing
-                            the ASCII fly-out.
+                            the ASCII fly-out. Without ui.nvim there are no
+                            entries.
                             Type: table
                             Default: { enable = true } / { ui_menu = true }
 
@@ -885,8 +888,9 @@ Fence Management~
 
     :Fence align
         Straighten simple box-drawing boxes (corner+horizontal+corner top
-        and bottom, vertical-edge interior rows - light, heavy, rounded, or
-        ASCII +-| style) whose right edge has drifted after hand-editing.
+        and bottom, vertical-edge interior rows - light, double, rounded, or
+        ASCII +-| style; heavy boxes are not detected) whose right edge has
+        drifted after hand-editing.
         Each box is widened to its own widest row, so content is only ever
         padded, never cut off - a normal buffer edit, `u` undoes it like any
         other change. Narrow scope: only genuine 4-sided boxes; directory-
@@ -1002,7 +1006,9 @@ keymap actions, and autocommands.
 ==============================================================================
 10. COLOR SCHEMES                               *color_my_ascii-schemes*
 
-The plugin includes 10 pre-configured color schemes.
+The plugin includes 10 pre-configured color schemes. The feature flags a
+scheme sets override the plugin's defaults; every scheme except `matrix`
+switches `treat_empty_fence_as_ascii` off.
 
 Loading a color scheme:~
 >lua
@@ -1015,7 +1021,8 @@ Available schemes:~
 
 *color_my_ascii-scheme-default*
     default                 Uses built-in Neovim highlights
-                            Maximum compatibility
+                            Maximum compatibility; function names, brackets,
+                            inline code and empty fences off
 
 *color_my_ascii-scheme-matrix*
     matrix                  Dark with bright green (hacker style)
@@ -1032,7 +1039,7 @@ Available schemes:~
 
 *color_my_ascii-scheme-dracula*
     dracula                 Vibrant purple and pink
-                            Features: all enabled
+                            Features: all but empty fences
 
 *color_my_ascii-scheme-catppuccin*
     catppuccin              Soft pastel colors (Catppuccin Mocha)
@@ -1430,7 +1437,7 @@ that doesn't parse as valid syntax (expected for most ASCII art).
 
 The code is formatted with stylua and linted with luacheck. Both configs live
 at the repo root (.stylua.toml, .luacheckrc) and are enforced in CI
-(.github/workflows/lint.yml) on every push and pull request.
+(.github/workflows/ci.yml) on pushes to main and on pull requests.
 
 Before opening a pull request, run both locally:
 >sh
@@ -1445,7 +1452,7 @@ Conventions:~
   • .luacheckrc declares `vim` as a writable global, so plugin code may set
     vim.g.*, vim.bo[b].*, etc. without warnings.
 
-See docs/contributing.md for how to add a new language or character group.
+See docs/CONTRIBUTING.md for how to add a new language or character group.
 
 ==============================================================================
 vim:tw=78:ts=8:ft=help:norl:
