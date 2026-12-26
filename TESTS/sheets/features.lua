@@ -56,12 +56,14 @@ return {
     docs = 'docs/FEATURES/FENCES.md',
     perf = 'skip:no process: line highlights in the editor',
   },
+  -- No sheet: fence_export_spec covers it.
   {
     id = 'cma.fence-export',
     title = ':Fence export and yank extract the block under the cursor, also as HTML or ANSI',
     docs = 'docs/FEATURES/FENCES.md',
     perf = "skip:no process of its own: writes a file or a register; the + register's clipboard provider is Neovim's",
   },
+  -- No sheet: open_literal_spec and fence_actions_spec cover it.
   {
     id = 'cma.fence-open',
     title = ':Fence open edits the block in a split of its language (LSP attaches); :w writes it back into the fence',
@@ -80,24 +82,28 @@ return {
     docs = 'docs/FEATURES/FENCES.md',
     perf = 'skip:no process: buffer edits in the editor',
   },
+  -- No sheet: box_align_spec covers it.
   {
     id = 'cma.box-align',
     title = ':Fence align straightens the right edge of a box-drawing box',
     docs = 'docs/FEATURES/FENCES.md',
     perf = 'skip:no process: buffer edits in the editor',
   },
+  -- No sheet: comment_ascii_spec covers it.
   {
     id = 'cma.comment-ascii',
     title = 'Opt-in: ASCII blocks marked in code comments are highlighted too',
     docs = 'docs/FEATURES/HIGHLIGHTING.md',
     perf = 'skip:no process: extmarks in the editor',
   },
+  -- No sheet: the menu needs ui.nvim and a mouse; health_menu_spec checks the entries with a stand-in.
   {
     id = 'cma.context-menu',
     title = 'The right-click menu offers toggle, scheme switch, highlight info and the :Fence toolkit',
     docs = 'docs/FEATURES/FENCES.md',
     perf = 'skip:no process: menu entries that call the commands measured by their own sheets',
   },
+  -- No sheet: health_menu_spec covers it.
   {
     id = 'cma.health',
     title = ':checkhealth color_my_ascii verifies dependencies and setup',
