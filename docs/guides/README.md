@@ -12,12 +12,12 @@ them as 102 separate features instead of seven.
 | Guide | Covers |
 | --- | --- |
 | [group-configuration.md](group-configuration.md) | Character groups — defining them, the matching order, and the overrides that beat them |
-| [keyword-configuration.md](keyword-configuration.md) | Keyword highlighting: exact words, patterns, and per-language sets |
+| [keyword-configuration.md](keyword-configuration.md) | Keyword highlighting: exact words and per-language sets |
 | [function-detection.md](function-detection.md) | How a function name is recognized inside a fence, and how to tune it |
-| [bracket-highlighting.md](bracket-highlighting.md) | Bracket pairs, nesting depth, and the colors per level |
+| [bracket-highlighting.md](bracket-highlighting.md) | Coloring `()`, `[]`, `{}` and what takes precedence over it |
 | [inline-code.md](inline-code.md) | Backtick spans inside prose, outside any fence |
 | [custom-colors.md](custom-colors.md) | Building a palette by hand instead of taking a scheme |
-| [custom-highlights.md](custom-highlights.md) | Per-character and per-pattern overrides on top of everything else |
+| [custom-highlights.md](custom-highlights.md) | Per-character overrides and custom highlight tables |
 
 > **Cross-references, repaired 2026-09-04.** Several of these pointed at files
 > from an older layout that no longer exist (`./language-detection.md`,

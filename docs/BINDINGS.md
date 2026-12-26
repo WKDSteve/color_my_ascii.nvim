@@ -142,7 +142,8 @@ composes the entries into its own menu. See
 
 ### Static
 
-Registered once at startup in `lua/color_my_ascii/bindings/autocmds.lua`.
+Registered in `lua/color_my_ascii/bindings/autocmds.lua`, at startup and again
+by `setup()`.
 Augroup: `ColorMyAscii`.
 
 | event | pattern | desc |
@@ -158,6 +159,7 @@ is configured:
 | --- | --- | --- |
 | `ColorScheme` | `ColorMyAsciiFenceLineHl` | Re-resolve fence-line highlight groups after a colorscheme change |
 | `ColorScheme` | `ColorMyAsciiHl` | Re-apply dynamically created (fixed-hex) ASCII-art highlight groups after a colorscheme change, so highlighting doesn't go stale after Neovim's implicit `hi clear` |
+| `BufDelete` | `ColorMyAsciiDebounce` | Cancel any pending debounce timer for the deleted buffer |
 | `WinResized`, `VimResized` | `ColorMyAsciiFenceResize` | Recompute the `fence_*_highlight.right_pad` right-edge inset (measured from window width) after a resize; no-op unless a `right_pad` is set |
 | `WinScrolled`, `WinEnter`, `BufWinEnter`, `VimEnter` | `ColorMyAsciiVisibleRange` | Paint the newly visible rows of large buffers; only registered while `visible_range.enable` is set |
 
@@ -172,7 +174,6 @@ Augroup: `ColorMyAsciiBuffer_<bufnr>`.
 | --- | --- | --- |
 | `TextChanged`, `TextChangedI` | — | Re-highlight ASCII art on text change with debouncing |
 | `BufDelete` | — | Cleanup ASCII art highlighting on buffer delete |
-| `BufDelete` | `ColorMyAsciiDebounce` | Cancel any pending debounce timer for the deleted buffer |
 | `BufDelete`, `BufWipeout` | `ColorMyAsciiFenceApiCache` | (created on the first range query, not on `require`) Invalidate the fences-API range-cache entry for the deleted buffer — consumed by other plugins, e.g. markdown.nvim, via `require("color_my_ascii.api.fences")` |
 | `BufWritePre` | `ColorMyAsciiFenceOpen_<tbuf>` (temp scratch buffer) | Stop a `:w` whose text cannot go back into its block (changed in the source without `:w!`, removed, closed) |
 | `BufWritePost` | `ColorMyAsciiFenceOpen_<tbuf>` (temp scratch buffer) | Sync `:Fence open`'s edited content back into the source buffer |

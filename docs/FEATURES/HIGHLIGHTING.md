@@ -23,8 +23,9 @@ heuristic scanner when no `markdown` parser is installed.
 Five built-in groups of related characters that share one highlight style —
 box-drawing (`─│┌┐└┘├┤┬┴┼...`), blocks (`█▓▒░▀▄▌▐...`), arrows
 (`←→↑↓⇐⇒...`), symbols (`•★☆✓✔...`), operators (`+-*/%=<>!&|^~...`).
-Fully replaceable or extensible from `setup()`; the last-defined group wins
-on character overlap, and per-character `overrides` win over any group.
+Extensible from `setup()`: your `groups` are merged into the built-in ones by
+name. Which group wins for a character that two groups hold is not defined;
+per-character `overrides` win over any group.
 
 - **Module:** `groups/*.lua` (`box_drawing`, `blocks`, `arrows`, `symbols`, `operators`)
 - **Config:** `opts.groups`
@@ -53,7 +54,8 @@ Applies the same character/keyword/function-name highlighting rules inside
 Markdown inline code spans (`` `...` ``) as inside fenced blocks. Unlike
 fenced blocks, inline code has no language detection — the span is too short
 for the heuristic to be reliable — so keywords from every loaded language are
-checked at once. Escaped backticks, nested backticks, and spans across
+checked at once. A backslash-escaped backtick does not open a span, a span
+opened with n backticks closes at the next run of exactly n, and spans across
 multiple lines are not recognized.
 
 - **Config:** `opts.enable_inline_code` (default `true`)
@@ -63,10 +65,13 @@ multiple lines are not recognized.
 Any character can be pinned to an exact highlight, independent of whichever
 group it would otherwise belong to — either a built-in highlight-group name
 (theme-adaptive) or a full RGB/hex attribute table (`fg`, `bg`, `bold`,
-`italic`, `underline`, `undercurl`, `strikethrough`). Priority, highest to
-lowest: `overrides` → `groups` → `keywords` → `default_hl`.
+`italic`, `underline`, `undercurl`, `strikethrough`). For one character an
+override replaces what its group gives it. Where several highlights cover a
+cell, keywords are painted above function names and characters, and
+`default_text_hl` below all of them. `default_hl` is accepted but has no
+effect.
 
-- **Config:** `opts.overrides`, `opts.default_hl`, `opts.default_text_hl`
+- **Config:** `opts.overrides`, `opts.default_text_hl`
 
 ## Treesitter syntax overlay
 

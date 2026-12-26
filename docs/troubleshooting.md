@@ -18,8 +18,8 @@
 ```
 
 Reports whether `lib.nvim` resolved, whether a Markdown Treesitter parser is
-available, which color scheme is active, and whether the configured highlight
-groups could be created.
+available, how many languages, groups and lookup entries are loaded, the
+feature flags, and options that were rejected.
 
 `:ColorMyAscii check-fences` validates the fences in the current buffer.
 
@@ -29,7 +29,7 @@ groups could be created.
 
 The plugin uses:
 - Extmarks for non-intrusive highlights
-- Debounced updates (100ms) on text changes
+- Debounced updates on text changes (100 ms, longer for large buffers)
 - Efficient lookup tables (O(1) access)
 - Lazy-loading for Markdown files
 

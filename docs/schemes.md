@@ -51,6 +51,10 @@ A color scheme is a complete configuration that defines:
 - Feature flags
 - Default highlights
 
+The flags a scheme lists override the plugin's defaults. Every built-in scheme
+except `matrix` switches `treat_empty_fence_as_ascii` off, although the plugin
+has it on by default.
+
 ---
 
 ## Built-in Schemes
@@ -62,8 +66,8 @@ require('color_my_ascii.schemes.default')
 ```
 
 **Style**: Uses built-in Neovim highlight groups
-**Features**: Minimal configuration, maximum compatibility
-**Use case**: Default setup, compatible with any colorscheme
+**Features**: Function names, bracket highlighting, inline code and empty fences off (the plugin's own defaults have them on)
+**Use case**: Plain look, compatible with any colorscheme
 
 ---
 
@@ -121,7 +125,7 @@ require('color_my_ascii.schemes.dracula')
 ```
 
 **Style**: Vibrant purple and pink
-**Features**: All features enabled
+**Features**: All features except empty fences enabled
 **Colors**:
 - Box-drawing: Purple (#bd93f9)
 - Arrows: Pink (#ff79c6), bold
