@@ -104,7 +104,7 @@ source buffer meanwhile, `:w` warns and saves nothing; `:w!` overwrites the
 block. If the block is gone, `:w other.txt` still saves the text to a file.
 
 **align** — straightens simple box-drawing boxes (`┌─┐`/`│...│`/`└─┘`, the
-heavy/rounded variants, or ASCII `+-|`) whose right edge has drifted after
+double/rounded variants, or ASCII `+-|`; heavy `┏━┓` boxes are not detected) whose right edge has drifted after
 hand-editing: each box is widened to its own widest row, so content is only
 ever padded, never cut off. A normal buffer edit - `u` undoes it like any
 other change. Deliberately narrow scope: only touches genuine 4-sided boxes;

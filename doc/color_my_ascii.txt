@@ -4,7 +4,7 @@
                         COLOR MY ASCII~
                     ASCII Art Highlighter for Neovim
 
-Version: 1.1.0
+Version: 0.3.0
 
 ==============================================================================
 CONTENTS                                        *color_my_ascii-contents*
@@ -334,7 +334,13 @@ Configuration options:~
                             Default: true
 
 *color_my_ascii-config-debug_enabled*
-    debug_enabled           Enable debug mode (verbose logging)
+    debug_enabled           Enable debug mode: extra warnings and the
+                            `inspect`/`stats` subcommands
+                            Type: boolean
+                            Default: false
+
+*color_my_ascii-config-debug_verbose*
+    debug_verbose           Accepted; currently without a visible effect
                             Type: boolean
                             Default: false
 
@@ -521,7 +527,8 @@ Configuration options:~
 *color_my_ascii-config-debounce*
     debounce                Optional override for debounce_manager defaults
                             ({ small_file_threshold, medium_file_threshold,
-                            small_delay, medium_delay, large_delay }).
+                            small_delay, medium_delay, large_delay,
+                            min_delay, max_delay }).
                             Type: table or nil
                             Default: nil (use built-in defaults)
 
@@ -563,6 +570,10 @@ Configuration options:~
                                          when enabled (default: a broad
                                          built-in list, see
                                          lua/color_my_ascii/config/DEFAULTS.lua)
+
+                            If the plugin is lazy-loaded with
+                            `ft = 'markdown'`, add these filetypes to `ft`,
+                            or it is not loaded when such a file opens.
 
                             Marker: a comment line whose trimmed, comment-
                             prefix-stripped text is "ascii" (or "ascii-lang",
@@ -793,7 +804,8 @@ Fence Management~
 
 :ColorMyAscii check-fences                      *:ColorMyAscii-check-fences*
     Check current buffer for unmatched fenced code blocks.
-    Reports opening fences without closing, and vice versa.
+    Reports an opening fence without a closing one, and a fence line that is
+    too short to close the open block.
 
 :ColorMyAscii ensure-blank-lines          *:ColorMyAscii-ensure-blank-lines*
     Ensure blank lines before and after all fenced code blocks.
@@ -944,9 +956,10 @@ Scheme Management~                              *color_my_ascii-scheme-commands*
       • telescope.nvim installed
 
     Keybindings in picker:~
-      • j/k or ↓/↑  - Navigate schemes (live preview)
+      • ↓/↑ or <C-n>/<C-p> (j/k in normal mode) - Navigate (live preview)
       • <CR>        - Apply selected scheme
-      • <Esc>       - Cancel and keep current scheme
+      • <C-c>, or <Esc> in normal mode - Cancel and restore the previous
+                      scheme
 
 See |color_my_ascii-schemes| for the full list of available schemes.
 
@@ -1166,7 +1179,8 @@ See docs/schemes.md for a detailed guide.
         table  State containing enabled status and active buffers
 
 *color_my_ascii.get_cache_stats()*
-    Get cache statistics (hits, misses, size, etc.).
+    Get cache statistics (hits, misses, invalidations, evictions). They are
+    only counted with `cache = { enable_stats = true }`; otherwise all are 0.
 
     Returns:~
         table  Cache statistics
@@ -1303,9 +1317,8 @@ both moves the mismatch to the other side:
 <
 or set `unicode_version = 14` in the terminal so it follows Neovim.
 
-Note that `:Fence align` counts UTF-8 codepoints rather than display cells, so
-a box holding double-width characters can still look crooked for the same
-reason.
+`:Fence align` measures columns with Neovim's display width, so a box can still
+look crooked where the terminal's width table differs from Neovim's.
 
 Performance issues~
 
@@ -1343,7 +1356,7 @@ Check for mismatched code blocks:
 
 The command will report:
   • Opening fences without closing
-  • Closing fences without opening
+  • Fence lines too short to close the block they are in
   • Line numbers for each issue
 
 Colors not displaying~
@@ -1437,12 +1450,12 @@ that doesn't parse as valid syntax (expected for most ASCII art).
 
 The code is formatted with stylua and linted with luacheck. Both configs live
 at the repo root (.stylua.toml, .luacheckrc) and are enforced in CI
-(.github/workflows/ci.yml) on pushes to main and on pull requests.
+(.github/workflows/ci.yml) on pushes to main and ci/** and on pull requests.
 
 Before opening a pull request, run both locally:
 >sh
-    stylua lua/ plugin/          # format (use --check to only verify)
-    luacheck lua/ plugin/        # lint
+    stylua lua/ plugin/ TESTS/   # format (use --check to only verify)
+    luacheck lua/ plugin/ TESTS/ # lint
 <
 
 Conventions:~

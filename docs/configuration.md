@@ -444,6 +444,10 @@ must be on its own comment line, using the buffer's own line-comment prefix
 match, so an accidentally-unclosed block is silently skipped rather than
 swallowing the rest of the file.
 
+If your plugin manager lazy-loads the plugin with `ft = "markdown"`, add these
+filetypes to `ft` as well; otherwise the plugin is not loaded when such a file
+opens.
+
 **Off by default** - unlike most other features, enabling this activates the
 plugin on non-markdown filetypes. **Highlighting only**: the `:Fence` toolkit
 and fence-line/fence-content background highlighting remain markdown-only;

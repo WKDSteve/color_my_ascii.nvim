@@ -18,7 +18,7 @@ short version of all of it; `:help color_my_ascii` is the same ground offline.
 | --- | --- |
 | [WORKFLOW.md](WORKFLOW.md) | How the pieces combine day to day: which of the two fence spellings to use, when treesitter decides a block boundary and when the heuristic does, and which `:Fence` subcommand fits the task |
 | [commands.md](commands.md) | Every `:ColorMyAscii` route and every `:Fence` action, with arguments |
-| [BINDINGS.md](BINDINGS.md) | Every command, keymap, autocommand and highlight group this plugin installs, in one compact table |
+| [BINDINGS.md](BINDINGS.md) | Every command, keymap and autocommand this plugin installs, in compact tables |
 | [languages.md](languages.md) | The 31 built-in languages, which fence tags reach them, and how to add one without a fork |
 | [schemes.md](schemes.md) | The built-in colour schemes, how to modify one, and how to write your own |
 | [api.md](api.md) | The two public APIs: fenced-block detection, and reading the applied highlighting back out as data |

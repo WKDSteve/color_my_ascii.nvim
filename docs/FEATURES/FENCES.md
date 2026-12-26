@@ -162,7 +162,7 @@ with the right extension and opens it in a real split, so LSP/formatters
 attach normally — the fence interior stays anchored via extmarks, and `:w`
 in the split syncs the edited content back into the fence.
 
-- **Module:** `commands/fence/init.lua`
+- **Module:** `commands/fence/open.lua`
 - **Keymaps:** `fence_open`
 
 ## Fence run & format
@@ -187,7 +187,7 @@ tag. `:Fence select` visually selects the block interior.
 `:'<,'>Fence wrap [lang]` wraps the current line or visual range in a fence;
 `:Fence unwrap` removes the fence around the block under the cursor.
 
-- **Module:** `commands/fence/init.lua`
+- **Module:** `commands/fence/import.lua`, `lang.lua`, `select.lua`, `wrap.lua`
 - **Keymaps:** `fence_select`, `fence_wrap`, `fence_unwrap`
 
 ## Box-drawing edge alignment
