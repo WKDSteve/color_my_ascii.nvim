@@ -103,7 +103,7 @@ return function(H)
   ok(not routes.stats, 'the stats route is absent with debug off')
   ok(not routes.inspect, 'and so is inspect')
 
-  config.setup({ debug_enabled = true, debug_verbose = false })
+  config.setup({ debug_enabled = true })
   usrcmds.enable()
   vim.api.nvim_set_current_buf(md)
   routes = subcommands()
@@ -117,22 +117,8 @@ return function(H)
 
   -- debug/init.lua's setup() is the path that rebuilds the verb at runtime.
   local dbg = require('color_my_ascii.debug')
-  ok(pcall(dbg.setup, { enabled = true, verbose = true }), 'debug.setup() rebuilds the verb')
-  eq(dbg.get_state().verbose, true, 'and records its state')
-  ok(pcall(dbg.log, 'a', { b = 1 }), 'debug.log accepts anything while verbose')
-
-  -- With a log file configured, `log()` appends to it as well as printing.
-  local log_path = vim.fn.tempname() .. '.log'
-  dbg.setup({ enabled = true, verbose = true, log_file = log_path })
-  dbg.log('zzlogged')
-  eq(vim.fn.filereadable(log_path), 1, 'a configured log_file is written')
-  ok(table.concat(vim.fn.readfile(log_path), '\n'):find('zzlogged', 1, true) ~= nil, 'with the logged message in it')
-  vim.fn.delete(log_path)
-
-  -- Not verbose: nothing is logged at all.
-  dbg.setup({ enabled = true, verbose = false, log_file = log_path })
-  dbg.log('zzsilent')
-  eq(vim.fn.filereadable(log_path), 0, 'a non-verbose debug state logs nothing')
+  ok(pcall(dbg.setup, { enabled = true }), 'debug.setup() rebuilds the verb')
+  eq(dbg.get_state().enabled, true, 'and records its state')
 
   config.setup({ debug_enabled = false })
   usrcmds.enable()

@@ -4,8 +4,6 @@
 
 ---@class DebugConfig
 ---@field enabled boolean Whether debug module is active
----@field verbose boolean Enable verbose output
----@field log_file string|nil Optional log file path
 
 ---@class CharInspectResult
 ---@field char string The character being inspected

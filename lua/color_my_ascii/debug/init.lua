@@ -25,34 +25,12 @@ function M.setup(config)
 
   debug_state = vim.tbl_deep_extend('force', {
     enabled = true,
-    verbose = false,
-    log_file = nil,
   }, config or {})
 
   -- Rebuild the :ColorMyAscii verb so it now includes the inspect/stats
   -- debug routes (bindings.usrcmds.enable() checks debug_enabled itself and
   -- is safe to call again — see its docstring).
   require('color_my_ascii.bindings.usrcmds').enable()
-end
-
----Print debug message if verbose mode enabled
----@param ... any
----@return nil
-function M.log(...)
-  if not debug_state or not debug_state.verbose then
-    return
-  end
-
-  local msg = table.concat(vim.tbl_map(vim.inspect, { ... }), ' ')
-  print('[color_my_ascii.debug]', msg)
-
-  if debug_state.log_file then
-    local file = io.open(debug_state.log_file, 'a')
-    if file then
-      file:write(tostring(os.date('%Y-%m-%d %H:%M:%S ')), msg, '\n')
-      file:close()
-    end
-  end
 end
 
 ---Get current debug state

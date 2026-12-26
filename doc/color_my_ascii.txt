@@ -143,7 +143,6 @@ shortened):~
 >lua
     require('color_my_ascii').setup({
       debug_enabled = false,
-      debug_verbose = false,
       scheme = 'default',
 
       -- Character-specific overrides (replace the group's color)
@@ -152,9 +151,6 @@ shortened):~
       -- Your own language(s), merged into the built-in set.
       -- See |color_my_ascii-config-languages|.
       languages = {},
-
-      -- Accepted but without effect (use default_text_hl)
-      default_hl = 'Normal',
 
       -- Optional: default highlight for normal text in blocks
       default_text_hl = nil,  -- e.g. 'Comment' for dimmed display
@@ -300,12 +296,6 @@ Configuration options:~
     })
 <
 
-*color_my_ascii-config-default_hl*
-    default_hl              Accepted but without effect: unmatched characters
-                            keep the normal text color (see default_text_hl)
-                            Type: string or table
-                            Default: 'Normal'
-
 *color_my_ascii-config-default_text_hl*
     default_text_hl         Highlight for normal text in blocks
                             Type: string, table, or nil
@@ -353,11 +343,6 @@ Configuration options:~
 *color_my_ascii-config-debug_enabled*
     debug_enabled           Enable debug mode: extra warnings and the
                             `inspect`/`stats` subcommands
-                            Type: boolean
-                            Default: false
-
-*color_my_ascii-config-debug_verbose*
-    debug_verbose           Accepted; currently without a visible effect
                             Type: boolean
                             Default: false
 

@@ -18,7 +18,7 @@ return function(H)
 
   config.setup({})
   local cfg = config.get()
-  eq(cfg.default_hl, 'Normal', 'defaults are in place after a bare setup()')
+  eq(cfg.enable_inline_code, true, 'defaults are in place after a bare setup()')
   eq(cfg.enable_keywords, true, 'feature flags default on')
   eq(cfg.language_detection_threshold, 2, 'and numeric defaults carry through')
   ok(next(cfg.groups) ~= nil, 'the bundled character groups are loaded')
@@ -62,7 +62,7 @@ return function(H)
 
   config.setup({ scheme = 'matrix' })
   local matrix = require('color_my_ascii.schemes.matrix')
-  eq(config.get().default_hl, matrix.default_hl or config.get().default_hl, 'a named scheme is merged in')
+  eq(config.get().enable_keywords, matrix.enable_keywords, 'a named scheme is merged in')
   ok(config.get().scheme ~= nil, 'the scheme key itself survives on the merged config')
 
   -- User options win over the scheme they are combined with.
@@ -82,8 +82,17 @@ return function(H)
   ok(H.notified(seen, 'Unknown scheme'), 'an unknown scheme is reported')
 
   -- A scheme passed as a table is taken as-is (scheme_loader's table branch).
-  config.setup({ scheme = { default_hl = 'ZzSchemeTable' } })
-  eq(config.get().default_hl, 'ZzSchemeTable', 'a scheme table is merged like a named one')
+  config.setup({ scheme = { language_detection_threshold = 7 } })
+  eq(config.get().language_detection_threshold, 7, 'a scheme table is merged like a named one')
+
+  -- Options that never did anything are gone; an old configuration or a custom
+  -- scheme that still sets them is accepted without a word.
+  local retired = { default_hl = 'ZzOld', debug_verbose = true, scheme = { default_hl = 'ZzOldScheme' } }
+  config.setup(retired)
+  eq(#config.issues(), 0, 'a retired option is no issue')
+  eq(config.get().default_hl, nil, 'and default_hl is not carried along')
+  eq(config.get().debug_verbose, nil, 'nor debug_verbose')
+  eq(retired.default_hl, 'ZzOld', "the caller's table is left as it was")
 
   config.setup({})
 

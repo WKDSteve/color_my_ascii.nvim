@@ -6,7 +6,6 @@
 ---@type ColorMyAscii.Config
 return {
   debug_enabled = false,
-  debug_verbose = false,
   scheme = 'default',
   groups = {},
   keywords = {},
@@ -17,7 +16,6 @@ return {
   -- with a warning rather than breaking keyword-lookup construction.
   languages = {},
   overrides = {},
-  default_hl = 'Normal',
   default_text_hl = nil,
   enable_keywords = true,
   enable_language_detection = true,

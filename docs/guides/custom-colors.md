@@ -125,8 +125,6 @@ Where several highlights cover the same cell (highest to lowest):
    replaces what its group gives it
 3. **`default_text_hl`** - lowest priority
 
-`default_hl` is accepted but has no effect.
-
 Example showing priority:
 
 ```lua

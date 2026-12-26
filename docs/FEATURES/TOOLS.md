@@ -88,5 +88,5 @@ enabling `debug_enabled` at runtime re-registers the whole `:ColorMyAscii`
 command to add them.
 
 - **Module:** `debug/commands.lua`, `debug/inspect.lua`
-- **Config:** `opts.debug_enabled` (default `false`), `opts.debug_verbose`
+- **Config:** `opts.debug_enabled` (default `false`)
 - **Usercmds:** [../BINDINGS.md#user-commands](../BINDINGS.md#user-commands)

@@ -35,7 +35,6 @@ return {
     ['┘'] = { fg = '#88c0d0', bold = true },
   },
 
-  default_hl = 'Normal',
   default_text_hl = { fg = '#616e88' }, -- Nord dimmed text
 
   enable_keywords = true,

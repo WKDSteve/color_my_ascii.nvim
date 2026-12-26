@@ -54,7 +54,6 @@ local SCHEMA = {
   keywords = { 'table' },
   fence_language_map = { 'table' },
   keymaps = 'table|boolean',
-  default_hl = 'string|table',
 }
 
 ---@internal
@@ -618,6 +617,27 @@ local function get_store()
   return store
 end
 
+---@internal
+--- Options that never did anything and are gone. A configuration or a custom
+--- scheme that still sets one is accepted without a word.
+---@type string[]
+local RETIRED = { 'default_hl', 'debug_verbose' }
+
+---@internal
+--- `opts` without the retired keys; the caller's table is left as it is.
+---@param opts any
+---@return any
+local function without_retired(opts)
+  if type(opts) ~= 'table' then
+    return opts
+  end
+  local copy = vim.tbl_extend('force', {}, opts)
+  for _, key in ipairs(RETIRED) do
+    copy[key] = nil
+  end
+  return copy
+end
+
 --- The table the last `setup()` was called with.
 ---@type table|nil
 local last_opts = nil
@@ -670,8 +690,8 @@ function M.setup(opts)
   -- the rebuild would otherwise keep failing every later setup(): start over
   -- from the defaults and let the caller see the error.
   local applied, apply_err = pcall(function()
-    cfg.layer('scheme', scheme_config)
-    cfg.setup(user_opts)
+    cfg.layer('scheme', without_retired(scheme_config))
+    cfg.setup(without_retired(user_opts))
   end)
   if not applied then
     pcall(cfg.reset)
@@ -681,10 +701,7 @@ function M.setup(opts)
   -- Initialize debug module if enabled
   if current_config.debug_enabled then
     local debug = require('color_my_ascii.debug')
-    debug.setup({
-      enabled = true,
-      verbose = current_config.debug_verbose or false,
-    })
+    debug.setup({ enabled = true })
   end
 end
 

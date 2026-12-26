@@ -37,7 +37,6 @@ return {
   overrides = {},
 
   -- Standard settings
-  default_hl = 'Normal',
   default_text_hl = nil, -- No dimming
 
   -- Feature flags (user can override)

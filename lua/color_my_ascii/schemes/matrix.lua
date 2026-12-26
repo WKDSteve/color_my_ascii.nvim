@@ -31,7 +31,6 @@ return {
   overrides = {},
 
   -- Dim default text for "background" effect
-  default_hl = 'Normal',
   default_text_hl = { fg = '#004400' }, -- Very dark green for text
 
   -- Enable all features for maximum effect

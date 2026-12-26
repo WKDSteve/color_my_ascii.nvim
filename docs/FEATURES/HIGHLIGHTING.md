@@ -68,8 +68,7 @@ group it would otherwise belong to — either a built-in highlight-group name
 `italic`, `underline`, `undercurl`, `strikethrough`). For one character an
 override replaces what its group gives it. Where several highlights cover a
 cell, keywords are painted above function names and characters, and
-`default_text_hl` below all of them. `default_hl` is accepted but has no
-effect.
+`default_text_hl` below all of them.
 
 - **Config:** `opts.overrides`, `opts.default_text_hl`
 

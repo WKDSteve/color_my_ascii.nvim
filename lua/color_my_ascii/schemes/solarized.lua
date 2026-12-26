@@ -29,7 +29,6 @@ return {
 
   overrides = {},
 
-  default_hl = 'Normal',
   default_text_hl = { fg = '#586e75' }, -- Solarized base01
 
   enable_keywords = true,

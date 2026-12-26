@@ -29,7 +29,6 @@ return {
 
   overrides = {},
 
-  default_hl = 'Normal',
   default_text_hl = { fg = '#565f89' }, -- Tokyo Night comment
 
   enable_keywords = true,

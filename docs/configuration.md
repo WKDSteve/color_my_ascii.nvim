@@ -26,7 +26,6 @@ highlights, and the fence-line / fence-content highlighting features.
 ````lua
 require('color_my_ascii').setup({
   debug_enabled = false,
-  debug_verbose = false,
   scheme = 'default',
 
   -- Character-specific overrides (highest priority)
@@ -40,10 +39,6 @@ require('color_my_ascii').setup({
   -- Your own language(s), merged into the built-in set (see "Custom
   -- Languages" below). Empty by default.
   languages = {},
-
-  -- Accepted but without effect: unmatched characters keep the normal text
-  -- color (use `default_text_hl` to color them)
-  default_hl = 'Normal',
 
   -- Optional: Default highlighting for normal text in blocks
   default_text_hl = nil,  -- e.g., 'Comment' for dimmed display

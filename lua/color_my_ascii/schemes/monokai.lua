@@ -29,7 +29,6 @@ return {
 
   overrides = {},
 
-  default_hl = 'Normal',
   default_text_hl = { fg = '#75715e' }, -- Monokai comment
 
   enable_keywords = true,

@@ -36,7 +36,7 @@ customize or build a variant without writing a new scheme file.
 
 A scheme file returns a `ColorMyAscii.Config`-shaped table: `groups` (the
 character groups, each `{ chars, hl }`), optional `keywords` and
-`overrides`, `default_hl`/`default_text_hl`, and the `enable_*` feature
+`overrides`, `default_text_hl`, and the `enable_*` feature
 flags. Save it as `lua/color_my_ascii/schemes/<name>.lua` in a fork, or keep
 it entirely in your own config and pass the table straight to `setup()` —
 nothing requires it to live inside the plugin.

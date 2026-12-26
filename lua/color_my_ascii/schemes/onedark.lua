@@ -29,7 +29,6 @@ return {
 
   overrides = {},
 
-  default_hl = 'Normal',
   default_text_hl = { fg = '#5c6370' }, -- One Dark comment
 
   enable_keywords = true,

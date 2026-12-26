@@ -29,7 +29,6 @@ return {
 
   overrides = {},
 
-  default_hl = 'Normal',
   default_text_hl = { fg = '#6272a4' }, -- Dracula comment color
 
   enable_keywords = true,

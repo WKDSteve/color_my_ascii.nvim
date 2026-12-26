@@ -29,7 +29,6 @@ return {
 
   overrides = {},
 
-  default_hl = 'Normal',
   default_text_hl = { fg = '#585b70' }, -- Catppuccin surface2
 
   enable_keywords = true,
