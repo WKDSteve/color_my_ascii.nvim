@@ -281,7 +281,7 @@ return {
   },
 
   -- Default highlights
-  default_hl = 'Normal',
+  default_hl = 'Normal',  -- accepted but without effect
   default_text_hl = nil,  -- or { fg = '#808080' }
 
   -- Feature flags
@@ -371,7 +371,7 @@ scheme.enable_inline_code = true
 scheme.treat_empty_fence_as_ascii = false
 
 -- Default highlights
-scheme.default_hl = 'Normal'
+scheme.default_hl = 'Normal'  -- accepted but without effect
 scheme.default_text_hl = { fg = '#808080' }  -- Dim normal text
 ```
 
