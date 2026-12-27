@@ -26,6 +26,11 @@ function M.run(argv)
       reg = a
     end
   end
+  -- A mistyped flag must not count as a register ('-'), and the read-only ones and '_' would keep nothing.
+  if reg and reg ~= '' and not reg:match('^[%w"*+/-]$') then
+    util.notify('not a register that can be written: ' .. reg, vim.log.levels.WARN)
+    return
+  end
 
   local text, count
   if ansi then
@@ -38,8 +43,7 @@ function M.run(argv)
     count = #content
   end
 
-  if type(reg) == 'string' and #reg >= 1 then
-    reg = reg:sub(1, 1)
+  if type(reg) == 'string' and reg ~= '' then
     vim.fn.setreg(reg, text)
     util.notify(("yanked %d line(s)%s to register '%s'"):format(count, ansi and ' (ANSI)' or '', reg))
   else
