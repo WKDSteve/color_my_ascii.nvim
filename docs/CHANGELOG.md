@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - `:Fence unwrap`: a fence behind a list marker (`` - ```sh ``) keeps the marker; it was deleted with the fence line.
 - `:Fence lang`: only the language word is replaced; attributes behind it (`title="x"`, `{1,3}`) were deleted. A fence behind a list marker or in a quote can be changed, too.
+- `:Fence yank`: an argument that is no writable register (a mistyped flag, `_`, `%`) is refused. It reported "yanked" and the text was nowhere to be found, or raised an error.
 - `enable_bracket_highlighting = false` leaves `()[]{}` plain. They stayed colored, because the operators group and every scheme listed them as well. This also shows in the schemes that switch the option off (`default`, `nord`, `catppuccin`, `solarized`). Brackets in a group or an override of your own keep their color. With the option on they have the color of the `operators` group.
 - A keyword made of symbols (`:=` and `<-` in Go) has one color. Its second character showed the color of the operator.
 - Function names: a name that is a keyword of another language (`process`, `display`, `new` in a C block) is colored as a function. It stayed plain.
