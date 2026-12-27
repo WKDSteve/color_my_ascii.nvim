@@ -27,6 +27,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+- The options `debug_verbose` and `default_hl`, which did nothing. A configuration or scheme that still sets one is accepted without a warning.
+
 ### Fixed
 - `:Fence unwrap`: a fence behind a list marker (`` - ```sh ``) keeps the marker; it was deleted with the fence line.
 - `:Fence lang`: only the language word is replaced; attributes behind it (`title="x"`, `{1,3}`) were deleted. A fence behind a list marker or in a quote can be changed, too.
