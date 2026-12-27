@@ -872,7 +872,8 @@ Fence Management~
 
     :Fence yank [register] [--ansi]
         Copy the block content (without delimiters) to a register.
-        Default: unnamed " and system + .
+        Default: unnamed " and system + . An argument that is no writable
+        register is refused.
         - --ansi: copy the block's applied color_my_ascii highlighting
           instead of plain text, as 24-bit truecolor ANSI escape codes -
           paste-ready for a terminal or a chat that renders ANSI. See
@@ -889,8 +890,9 @@ Fence Management~
     :Fence run
         Run the block with its language's interpreter and show stdout/stderr in
         a scratch split. Interpreters via |color_my_ascii-config-fence_run|.
-        If you are in another window or buffer when the program ends, the
-        split opens below the window of the block and the focus stays.
+        If you are in another window or buffer, or typing or selecting, when
+        the program ends, the split opens below the window of the block and
+        the focus stays.
 
     :Fence format
         Format the block in place with the language's stdin/stdout formatter.
@@ -901,7 +903,8 @@ Fence Management~
         export).
 
     :Fence lang <language>
-        Change the language tag of the opening fence.
+        Change the language tag of the opening fence; attributes behind it
+        (title="x", {1,3}) stay.
 
     :Fence select
         Visually (linewise) select the block interior.
