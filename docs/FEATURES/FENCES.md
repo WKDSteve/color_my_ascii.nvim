@@ -171,7 +171,8 @@ in the split syncs the edited content back into the fence.
 in a scratch split (`fence_run.runners`, merged on top of built-ins like
 `python3`/`node`/`lua`/`bash`/`ruby`/`go run`). If you are in another window or
 buffer, or typing or selecting, when the program ends, the split opens below the
-window of the block and the focus stays where you are.
+window of the block (at the bottom of the tab page if that window shows
+something else by then) and the focus stays where you are.
 `:Fence format` formats the
 block in place with the language's formatter (`fence_format.formatters`,
 merged on top of `stylua`/`black`/`prettier`/`gofmt`/`shfmt`/`rustfmt`).
