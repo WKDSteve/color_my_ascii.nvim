@@ -1239,6 +1239,29 @@ See docs/schemes.md for a detailed guide.
         require('color_my_ascii').configure_debounce({ small_delay = 50 })
 <
 
+For other plugins (no setup() needed). Block fields, further options and use
+over RPC: docs/api.md.
+
+*color_my_ascii.fences*
+    Fenced-block detection, `require('color_my_ascii').fences`. Rows are
+    0-indexed.
+
+      list_blocks({bufnr}, {opts})      the blocks in document order; {opts}:
+                                        `lines`, `lang`, `markdown`, `filter`
+      block_at({bufnr}, {row}, {opts})  the innermost block whose interior has
+                                        {row} (default: cursor), or nil
+      is_markdown_lang({lang})          true for markdown-family fence tags
+
+*color_my_ascii.highlight*
+    Read back the applied highlighting,
+    `require('color_my_ascii').highlight`. Both functions only read.
+
+      runs_for_block({bufnr}, {block})  per content row, a list of text runs
+                                        with their highlight `group` (nil:
+                                        nothing painted there)
+      attrs_for_group({group})          the group's colors ("#rrggbb") and
+                                        styles
+
 ==============================================================================
 12. TROUBLESHOOTING                             *color_my_ascii-troubleshooting*
 
