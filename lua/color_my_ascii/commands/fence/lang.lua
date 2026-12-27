@@ -22,13 +22,17 @@ function M.run(argv)
     return
   end
   local open_line = api.nvim_buf_get_lines(buf, block.open_row, block.open_row + 1, false)[1] or ''
-  -- Keep the indent + fence delimiters, replace the info string.
-  local delim = open_line:match('^%s*[`~]+')
+  -- Replace the language word only: the indent, a list marker or quote before the fence and the attributes behind
+  -- the language (title="x", {1,3}) stay.
+  local delim = open_line:match('^.-```+') or open_line:match('^.-~~~+')
   if not delim then
     util.notify('could not parse the opening fence line', vim.log.levels.WARN)
     return
   end
-  api.nvim_buf_set_lines(buf, block.open_row, block.open_row + 1, false, { delim .. newlang })
+  local space, info = open_line:sub(#delim + 1):match('^(%s*)(.*)$')
+  local word = info:match('^[^%s{]+') or info:match('^%S*')
+  local line = delim .. space .. newlang .. info:sub(#word + 1)
+  api.nvim_buf_set_lines(buf, block.open_row, block.open_row + 1, false, { line })
   util.notify('fence language -> ' .. newlang)
 end
 
