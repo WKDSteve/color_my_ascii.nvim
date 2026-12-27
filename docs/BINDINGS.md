@@ -117,6 +117,10 @@ require('color_my_ascii').setup({
 })
 ```
 
+Not configurable, and only without [ui.nvim](https://github.com/WKDSteve/ui.nvim): the plain float
+`:ColorMyAscii hover` then opens has buffer-local `q`, `<Esc>` and `<C-c>` (normal mode) to close it.
+The float is not entered on opening.
+
 ---
 
 ## Right-click context menu
