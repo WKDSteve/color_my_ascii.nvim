@@ -818,8 +818,8 @@ Fence Management~
 
 :ColorMyAscii check-fences                      *:ColorMyAscii-check-fences*
     Check current buffer for unmatched fenced code blocks.
-    Reports an opening fence without a closing one, and a fence line that is
-    too short to close the open block.
+    Reports an opening fence without a closing one, and a fence line inside a
+    block that is too short to close it or has a language.
 
 :ColorMyAscii ensure-blank-lines          *:ColorMyAscii-ensure-blank-lines*
     Ensure blank lines before and after all fenced code blocks.

@@ -1,12 +1,10 @@
 ---@module 'color_my_ascii.commands.fence_check'
 --- Provides a user command to detect unmatched fenced code blocks in the current buffer.
 ---
---- Fence matching rules:
----   - A fence with language (```lang) is always an opening fence
----   - An empty fence (```) is:
----       * Opening if we're NOT in a block
----       * Closing if we ARE in a block
----   - Fences must alternate: open -> close -> open -> close
+--- Fence matching rules (CommonMark):
+---   - Outside a block every fence opens one, also behind a list marker or in a quote
+---   - A block is closed by a fence of the same character, at least as long, with nothing behind it; a fence of the
+---     other character is content, and a block in a quote ends with the quote
 ---
 --- This implements a simple state machine: outside block / inside block.
 
@@ -26,6 +24,7 @@ local TILDE_FENCE_PATTERN = '^%s*(~~~+)%s*(.*)$'
 ---@field line integer Line number (1-indexed)
 ---@field lang string Language specifier
 ---@field fence string Fence sequence
+---@field quoted boolean Whether the block is in a quote
 
 --- Checks the current buffer for unmatched fenced code blocks.
 --- Reports line numbers and fence types.
@@ -44,17 +43,46 @@ function M.check_current_buffer()
   ---@type string[]
   local problems = {}
 
+  local function report_unclosed()
+    problems[#problems + 1] = string.format(
+      'Line %d: opening fence %s%s without matching closing fence',
+      open_fence.line,
+      open_fence.fence,
+      open_fence.lang ~= '(empty)' and open_fence.lang or ''
+    )
+  end
+
   for i = 1, #lines do
     local line = lines[i]
 
+    -- A block in a quote ends where the quote does, closed or not.
+    if in_block and open_fence.quoted and not line:find('^%s*>') then
+      report_unclosed()
+      in_block, open_fence = false, nil
+    end
+
+    -- A fence may stand in a quote or behind a list marker; inside a block only the block's own quote counts.
+    local text = line
+    if not in_block or open_fence.quoted then
+      text = text:gsub('^[%s>]*', '')
+    end
+    if not in_block then
+      text = text:gsub('^[-*+]%s+', ''):gsub('^%d+[.)]%s+', '')
+    end
+
     -- Try backtick fence
-    local fence, lang = line:match(FENCE_PATTERN)
+    local fence, lang = text:match(FENCE_PATTERN)
 
     -- Try tilde fence
     if not fence then
-      fence, lang = line:match(TILDE_FENCE_PATTERN)
+      fence, lang = text:match(TILDE_FENCE_PATTERN)
     elseif lang:find('`', 1, true) then
       fence = nil -- "```code``` in a sentence" is inline code, not a fence
+    end
+
+    -- Inside a block, a fence of the other character is content.
+    if fence and in_block and fence:sub(1, 1) ~= open_fence.fence:sub(1, 1) then
+      fence = nil
     end
 
     if fence then
@@ -68,37 +96,29 @@ function M.check_current_buffer()
           line = i,
           lang = lang == '' and '(empty)' or lang,
           fence = fence,
+          quoted = line:find('^%s*>') ~= nil,
         }
+      elseif #fence < #open_fence.fence then
+        problems[#problems + 1] = string.format(
+          'Line %d: fence %s too short to close block opened at line %d with %s',
+          i,
+          fence,
+          open_fence.line,
+          open_fence.fence
+        )
+      elseif lang == '' then
+        in_block = false
+        open_fence = nil
       else
-        -- We're INSIDE a block: this fence MUST be closing
-        -- Check if fence length matches (closing must be >= opening)
-        if open_fence and #fence >= #open_fence.fence then
-          -- Valid closing fence
-          in_block = false
-          open_fence = nil
-        else
-          -- Fence too short to close the block
-          if open_fence then
-            problems[#problems + 1] = string.format(
-              'Line %d: fence %s too short to close block opened at line %d with %s',
-              i,
-              fence,
-              open_fence.line,
-              open_fence.fence
-            )
-          end
-        end
+        problems[#problems + 1] =
+          string.format('Line %d: fence with a language does not close the block opened at line %d', i, open_fence.line)
       end
     end
   end
 
   -- Check if block is still open at EOF
   if in_block and open_fence then
-    problems[#problems + 1] = string.format(
-      'Line %d: opening fence ```%s without matching closing fence (EOF reached)',
-      open_fence.line,
-      open_fence.lang ~= '(empty)' and open_fence.lang or ''
-    )
+    report_unclosed()
   end
 
   -- Report results
