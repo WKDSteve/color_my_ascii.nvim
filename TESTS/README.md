@@ -169,6 +169,10 @@ Temp files are `vim.fn.tempname()` and are deleted again.
 | `commands_spec` | the report commands, `ensure-blank-lines`, `check-fences`, the scheme commands, the `:Fence` helpers, `:Fence run`/`format` without spawning |
 | `fence_run_late_spec` | `:Fence run` whose program ends after another window or buffer was entered: the split opens beside the block, the focus stays |
 | `fence_actions_spec`, `fence_export_spec`, `fence_jump_spec` | the `:Fence` subcommands |
+| `fence_check_closing_spec` | `check-fences`: a block closed by the wrong fence is not reported clean |
+| `fence_lang_spec` | `:Fence lang` replaces the language word and keeps attributes, list markers and quotes |
+| `fence_unwrap_spec` | `:Fence unwrap` keeps a list marker that shares its line with the fence |
+| `fence_yank_register_spec` | `:Fence yank` refuses what is no writable register |
 | `open_literal_spec` | `:Fence export --open` (with every form of `open_cmd`), `:Fence open` and the generated helptags take real names literally; also names that begin with `` ` `` `&` `(` `)` `;` `^`, and `/` as the separator a Windows gets |
 | `health_menu_spec` | `:checkhealth` and the opt-in context-menu entries |
 | `debug_inspect_spec` | the inspection helpers behind `:ColorMyAscii inspect …` |
