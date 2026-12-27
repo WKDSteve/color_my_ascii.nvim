@@ -139,6 +139,10 @@ local function open_file(open_cmd, path)
   local parsed, cmd = pcall(api.nvim_parse_cmd, open_cmd .. ' x', {})
   if not parsed or #cmd.args ~= 1 or cmd.args[1] ~= 'x' or cmd.nextcmd ~= '' then
     -- Not a command and its modifiers alone, `vsplit +5` for one: only the whole line says what it does.
+    -- Windows does not read a name that begins with ` & ( ) ; ^ behind a backslash separator: `/` there.
+    if fence_path.is_windows() then
+      path = path:gsub('\\', '/')
+    end
     vim.cmd(open_cmd .. ' ' .. vim.fn.fnameescape(path))
   elseif OPENS[cmd.cmd] and not cmd.range and not cmd.count then
     require('lib.nvim.buffer.open_literal')(path, { cmd = cmd.cmd, bang = cmd.bang, mods = cmd.mods })

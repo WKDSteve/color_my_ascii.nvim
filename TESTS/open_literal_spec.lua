@@ -90,6 +90,29 @@ return function(H)
     ok(not exported('nosuchcommand', root .. '/none.lua'):find('none.lua', 1, true), 'an unknown one opens nothing')
     eq(vim.fn.filereadable(root .. '/none.lua'), 1, '...and the file is written')
 
+    -- ---- a command with an argument of its own, names that begin with ` & ( ) ; ^
+    -- Windows reads none of them behind a backslash separator, so this is where Windows was red.
+    for i, c in ipairs({ '`', '&', '(', ')', ';', '^' }) do
+      local dir = root .. '/' .. c .. 'dir' .. i
+      vim.fn.mkdir(dir, 'p')
+      local path = dir .. '/' .. c .. 'name.lua'
+      eq(exported('vsplit +1', path), path, 'vsplit +1: ' .. c .. 'name.lua in ' .. c .. 'dir')
+    end
+    -- Elsewhere a backslash is part of a name. A pretended Windows shows what the command is given: "/".
+    if not windows then
+      local fence_path = require('color_my_ascii.commands.fence.path')
+      local real_windows = fence_path.is_windows
+      vim.fn.mkdir(root .. '/slash', 'p')
+      ---@diagnostic disable-next-line: duplicate-set-field
+      fence_path.is_windows = function()
+        return true
+      end
+      local ran, got = pcall(exported, 'vsplit +1', root .. '/slash\\`name.lua')
+      fence_path.is_windows = real_windows
+      ok(ran, tostring(got))
+      eq(got, root .. '/slash/`name.lua', 'on Windows the separator of the command is /')
+    end
+
     -- ---- :Fence open ---------------------------------------------------------
     config.setup({})
     for i, name in ipairs(names) do

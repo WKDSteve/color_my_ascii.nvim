@@ -169,7 +169,7 @@ Temp files are `vim.fn.tempname()` and are deleted again.
 | `commands_spec` | the report commands, `ensure-blank-lines`, `check-fences`, the scheme commands, the `:Fence` helpers, `:Fence run`/`format` without spawning |
 | `fence_run_late_spec` | `:Fence run` whose program ends after another window or buffer was entered: the split opens beside the block, the focus stays |
 | `fence_actions_spec`, `fence_export_spec`, `fence_jump_spec` | the `:Fence` subcommands |
-| `open_literal_spec` | `:Fence export --open` (with every form of `open_cmd`), `:Fence open` and the generated helptags take real names literally |
+| `open_literal_spec` | `:Fence export --open` (with every form of `open_cmd`), `:Fence open` and the generated helptags take real names literally; also names that begin with `` ` `` `&` `(` `)` `;` `^`, and `/` as the separator a Windows gets |
 | `health_menu_spec` | `:checkhealth` and the opt-in context-menu entries |
 | `debug_inspect_spec` | the inspection helpers behind `:ColorMyAscii inspect …` |
 | `data_tables_spec` | the shape of all 31 language files and 5 group files, plus the cross-file properties a single file cannot show |
