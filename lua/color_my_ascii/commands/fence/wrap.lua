@@ -48,9 +48,18 @@ function M.unwrap(_argv)
   if not util.modifiable(buf) then
     return
   end
+  -- A fence behind a list marker shares its line with it: the marker moves to the first line of the code.
+  local open_line = api.nvim_buf_get_lines(buf, block.open_row, block.open_row + 1, false)[1] or ''
+  local lead = open_line:match('^(.-)```') or open_line:match('^(.-)~~~') or ''
+  local head = {}
+  if lead:find('[^%s>]') then
+    local first = util.code(buf, block)[1]
+    head[1] = first and lead .. first or (lead:gsub('%s+$', ''))
+  end
   -- Delete the closing fence first so open_row stays valid.
   api.nvim_buf_set_lines(buf, block.close_row, block.close_row + 1, false, {})
-  api.nvim_buf_set_lines(buf, block.open_row, block.open_row + 1, false, {})
+  local taken = (#head > 0 and block.content_end > block.content_start) and 2 or 1
+  api.nvim_buf_set_lines(buf, block.open_row, block.open_row + taken, false, head)
   util.notify('unwrapped fence')
 end
 
