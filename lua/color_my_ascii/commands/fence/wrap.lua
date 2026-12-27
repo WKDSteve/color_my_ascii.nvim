@@ -50,7 +50,7 @@ function M.unwrap(_argv)
   end
   -- A fence behind a list marker shares its line with it: the marker moves to the first line of the code.
   local open_line = api.nvim_buf_get_lines(buf, block.open_row, block.open_row + 1, false)[1] or ''
-  local lead = open_line:match('^(.-)```') or open_line:match('^(.-)~~~') or ''
+  local lead = open_line:match('^[^`~]*')
   local head = {}
   if lead:find('[^%s>]') then
     local first = util.code(buf, block)[1]

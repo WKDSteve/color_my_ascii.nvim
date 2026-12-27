@@ -27,4 +27,5 @@ return function(H)
   eq(unwrapped({ '> - ```', '>   ls', '>   ```' }), '> - ls', 'list item in a quote')
   eq(unwrapped({ '> ```sh', '> ls', '> ```' }), '> ls', 'a quote needs nothing moved')
   eq(unwrapped({ '  ```sh', '  ls', '  ```' }), '  ls', 'an indented fence neither')
+  eq(unwrapped({ '~~~md t="```"', 'x', '~~~' }), 'x', 'backticks behind a tilde fence are no fence')
 end

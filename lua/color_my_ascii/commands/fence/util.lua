@@ -33,7 +33,7 @@ end
 ---@return string
 function M.prefix(bufnr, block)
   local line = api.nvim_buf_get_lines(bufnr, block.open_row, block.open_row + 1, false)[1] or ''
-  local lead = line:match('^(.-)```') or line:match('^(.-)~~~') or ''
+  local lead = line:match('^[^`~]*')
   return (lead:gsub('[^%s>]', ' '))
 end
 
