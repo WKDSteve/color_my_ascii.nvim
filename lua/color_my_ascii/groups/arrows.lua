@@ -1,12 +1,6 @@
 ---@module 'color_my_ascii.groups.arrows'
 --- Arrow character group definitions
 
----@type ColorMyAscii.CharGroup
-local group = {
-  chars = '',
-  hl = 'Special',
-}
-
 -- Build character string
 local chars = {
   -- Basic arrows
@@ -84,6 +78,8 @@ local chars = {
   '➨',
 }
 
-group.chars = table.concat(chars, '')
-
-return group
+---@type ColorMyAscii.CharGroup
+return {
+  chars = table.concat(chars, ''),
+  hl = 'Special',
+}

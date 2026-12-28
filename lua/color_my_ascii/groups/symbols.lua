@@ -1,12 +1,6 @@
 ---@module 'color_my_ascii.groups.symbols'
 --- Miscellaneous symbol character group definitions
 
----@type ColorMyAscii.CharGroup
-local group = {
-  chars = '',
-  hl = 'Delimiter',
-}
-
 -- Build character string
 local chars = {
   -- Bullets and dots
@@ -91,6 +85,8 @@ local chars = {
   '≥',
 }
 
-group.chars = table.concat(chars, '')
-
-return group
+---@type ColorMyAscii.CharGroup
+return {
+  chars = table.concat(chars, ''),
+  hl = 'Delimiter',
+}

@@ -1,12 +1,6 @@
 ---@module 'color_my_ascii.groups.operators'
 --- Operator and punctuation character group definitions
 
----@type ColorMyAscii.CharGroup
-local group = {
-  chars = '',
-  hl = 'Operator',
-}
-
 -- Build character string (each character only ONCE)
 local chars = {
   -- Arithmetic operators
@@ -43,6 +37,8 @@ local chars = {
   '\\',
 }
 
-group.chars = table.concat(chars, '')
-
-return group
+---@type ColorMyAscii.CharGroup
+return {
+  chars = table.concat(chars, ''),
+  hl = 'Operator',
+}
