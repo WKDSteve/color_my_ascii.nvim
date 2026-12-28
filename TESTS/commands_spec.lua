@@ -11,6 +11,11 @@
 
 return function(H)
   local eq, ok = H.eq, H.ok
+
+  -- The program of a start by its name: it may come with its folder in front (color_my_ascii.util.start_argv).
+  local function program(cmd)
+    return (vim.fs.basename((cmd[1]:gsub('\\', '/'))):gsub('%.%w+$', ''))
+  end
   local config = require('color_my_ascii.config')
 
   config.setup({})
@@ -420,7 +425,7 @@ return function(H)
     run_mod.run({})
   end)
   eq(#calls, 1, 'a lua block would spawn exactly one process')
-  eq(calls[1].cmd[1], 'lua', 'with the built-in lua runner')
+  eq(program(calls[1].cmd), 'lua', 'with the built-in lua runner')
   eq(#calls[1].cmd, 2, 'and one argument')
   ok(calls[1].cmd[2]:sub(-4) == '.lua', "a temp file carrying the block's own extension")
   eq(vim.fn.filereadable(calls[1].cmd[2]), 1, 'which really holds the block content')
@@ -449,7 +454,7 @@ return function(H)
   calls = without_spawning(function()
     run_mod.run({})
   end)
-  eq(calls[1].cmd[1], 'zzrunner', 'a configured runner wins over the built-in')
+  eq(program(calls[1].cmd), 'zzrunner', 'a configured runner wins over the built-in')
   eq(calls[1].cmd[2], '--flag', 'keeping its arguments')
   vim.fn.delete(calls[1].cmd[3])
 
@@ -457,7 +462,7 @@ return function(H)
   calls = without_spawning(function()
     run_mod.run({})
   end)
-  eq(calls[1].cmd[1], 'zzrunner', 'a string runner is split on whitespace')
+  eq(program(calls[1].cmd), 'zzrunner', 'a string runner is split on whitespace')
   eq(calls[1].cmd[2], '--split-me', 'into separate argv entries')
   vim.fn.delete(calls[1].cmd[3])
   config.setup({})
@@ -487,7 +492,7 @@ return function(H)
     fmt_mod.run({})
   end)
   eq(#calls, 1, 'a lua block would spawn the configured formatter')
-  eq(calls[1].cmd[1], 'stylua', 'the built-in lua formatter')
+  eq(program(calls[1].cmd), 'stylua', 'the built-in lua formatter')
   eq(calls[1].opts.stdin, 'local x = 1', 'fed the block interior on stdin')
   eq(calls[1].opts.cwd, util.cwd_for(fbuf), 'with an explicit cwd')
 

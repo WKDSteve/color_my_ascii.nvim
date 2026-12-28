@@ -186,7 +186,10 @@ end
 ---@param on_exit fun(res: vim.SystemCompleted)
 ---@return boolean started
 function M.spawn(cmd, opts, on_exit)
-  local ok, err = pcall(vim.system, cmd, opts, on_exit)
+  -- lib.nvim's start names a missing program in its error, not the unreachable path that stands for it in the argv
+  local has_start, start = pcall(require, 'lib.nvim.cross.executable.start')
+  local system = has_start and start.system or vim.system
+  local ok, err = pcall(system, require('color_my_ascii.util.start_argv')(cmd), opts, on_exit)
   if not ok then
     M.notify(('cannot start %s: %s'):format(tostring(cmd[1]), tostring(err)), vim.log.levels.ERROR)
   end
