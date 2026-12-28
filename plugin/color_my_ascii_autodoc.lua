@@ -46,7 +46,17 @@ if vim.fn.isdirectory(doc_dir) == 1 and tags_stale() then
     if not cwd or not vim.uv.chdir(doc_dir) then
       return
     end
+    -- Neovim 0.13 makes the `.` absolute and expands `$NAME` in the result: a directory with the name of a set
+    -- variable in its own name is not found. Those variables are away for the call.
+    local env = {}
+    for name in doc_dir:gmatch('%$([%w_]+)') do
+      env[name] = env[name] or vim.env[name]
+      vim.env[name] = nil
+    end
     pcall(vim.api.nvim_cmd, { cmd = 'helptags', args = { '.' }, mods = { silent = true } }, {})
+    for name, value in pairs(env) do
+      vim.env[name] = value
+    end
     vim.uv.chdir(cwd)
   end)
 end

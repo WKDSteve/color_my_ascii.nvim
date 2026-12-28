@@ -155,6 +155,7 @@ return function(H)
       uv.fs_utime(tags, 1000000000, 1000000000)
       ok(generated(1000000000), 'helptags: older than the help file, ' .. vim.inspect(name))
       eq(slashes(assert(uv.cwd())), root, 'helptags: the working directory stays')
+      eq(vim.env.CMA_SPEC, 'other', 'helptags: the environment stays')
     end
     eq(uv.fs_stat(root .. '/marker'), nil, 'no name was run as a command')
   end)
