@@ -36,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - `:ColorMyAscii schemes pick` opened over an open list of itself: dismissing both brings back the scheme from before. The preview of the first list stayed. A scheme chosen in the upper list stays when the lower one is moved in and dismissed.
+- `:ColorMyAscii schemes pick`: a scheme switched to (or a `setup()`) while the list is open stays when the list is dismissed. The one from before came back.
 - `:Fence unwrap`: a fence behind a list marker (`` - ```sh ``) keeps the marker; it was deleted with the fence line.
 - `:Fence lang`: only the language word is replaced; attributes behind it (`title="x"`, `{1,3}`) were deleted. A fence behind a list marker or in a quote can be changed, too.
 - `:Fence yank`: an argument that is no writable register (a mistyped flag, `_`, `%`) is refused. It reported "yanked" and the text was nowhere to be found, or raised an error.
