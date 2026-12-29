@@ -190,7 +190,12 @@ function M.pick_scheme()
     format = function(entry)
       return string.format('%-10s  %s', entry.name, entry.features)
     end,
-    on_move = show,
+    on_move = function(entry)
+      -- nil: nothing matches what is typed, the last scheme stays on screen
+      if entry then
+        show(entry)
+      end
+    end,
     on_select = function(entry)
       show(entry)
       notify.info(string.format('Applied scheme: %s', entry.name))
