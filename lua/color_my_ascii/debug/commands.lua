@@ -41,6 +41,7 @@ function M.routes()
         {
           name = 'group',
           type = 'STRING',
+          greedy = true, -- the name of a group of one's own may have blanks
           values = group_names,
           desc = 'Name of a character group from config.groups',
         },

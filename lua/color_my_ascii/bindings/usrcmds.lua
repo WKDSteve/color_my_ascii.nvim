@@ -133,6 +133,7 @@ function M.enable()
 
   composer.verb('ColorMyAscii', {
     desc = 'ASCII art syntax highlighting',
+    strict = true, -- a word no argument takes is refused, not dropped
     default = function()
       require('color_my_ascii').highlight_buffer()
     end,

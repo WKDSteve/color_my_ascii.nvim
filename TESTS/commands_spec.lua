@@ -202,6 +202,19 @@ return function(H)
   end)
   ok(H.notified(seen, 'Switched to scheme: nord'), 'switch_scheme applies a known scheme')
 
+  require('color_my_ascii.bindings.usrcmds').enable()
+  local real_switch, switched = schemes.switch_scheme, {}
+  schemes.switch_scheme = function(name)
+    switched[#switched + 1] = name
+  end
+  seen = H.capture_notify(function()
+    pcall(vim.cmd, 'ColorMyAscii schemes switch nord light')
+    vim.wait(50) -- the refusal is said a tick later
+  end)
+  schemes.switch_scheme = real_switch
+  eq(#switched, 0, 'a word no argument takes: the scheme is not switched')
+  ok(H.notified(seen, "unexpected argument: 'light'"), '...and the word is named')
+
   -- LUA-87 regression: a scheme switch must not silently reset options the
   -- user passed to their own setup() that the chosen scheme doesn't mention.
   config.setup({ fence_line_highlight = { enable = false }, comment_ascii = { enable = true } })
