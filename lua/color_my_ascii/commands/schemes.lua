@@ -137,7 +137,7 @@ end
 
 --- What a list has put on screen, nil: nothing. One for all lists: a list can be opened over another one, and not every
 --- engine tells the end of the one below.
----@type { list: table, name: string, opts: table|nil }|nil
+---@type { list: table, name: string, opts: table }|nil
 local preview
 
 ---@type { opts: table|nil, applied: table|nil, own_opts: table|nil }|nil what was in force before any preview
@@ -169,26 +169,30 @@ function M.pick_scheme()
     entries[#entries + 1] = { name = name, features = table.concat(features, ' '), scheme = scheme }
   end
 
-  -- What a dismissal goes back to: the options in force, and what the next switch builds on. Not the preview of another
-  -- list, unless somebody has set the options since.
-  local last = require('color_my_ascii.config').last_opts()
-  if not preview or preview.opts ~= last then
-    preview = nil
-    before = { opts = last, applied = applied, own_opts = own_opts }
-  end
+  local config = require('color_my_ascii.config')
   local mine = {}
 
   --- Show a scheme. Skipped for the one already on screen (PERF-93): this is the plugin's most expensive operation end
   --- to end (full config merge, all lookup tables rebuilt, every managed buffer re-parsed).
   ---@param entry ColorMyAscii.SchemeEntry
   local function show(entry)
+    -- What a dismissal goes back to: the options in force, and what the next switch builds on. Not a preview, unless
+    -- somebody has set the options since; and not from when the list opened: a list over it can have chosen since.
+    local last = config.last_opts()
+    if not preview or preview.opts ~= last then
+      preview = nil
+      before = { opts = last, applied = applied, own_opts = own_opts }
+    end
     if preview and preview.name == entry.name then
       preview.list = mine
       return
     end
-    preview = { list = mine, name = entry.name } -- first: a scheme that fails halfway is taken back, too
-    apply_scheme(entry.scheme, entry.name)
-    preview.opts = applied
+    local ok, err = pcall(apply_scheme, entry.scheme, entry.name)
+    -- a scheme that fails halfway is taken back, too
+    preview = { list = mine, name = entry.name, opts = config.last_opts() }
+    if not ok then
+      error(err, 0)
+    end
     rehighlight()
   end
 
@@ -214,7 +218,7 @@ function M.pick_scheme()
     end,
     on_select = function(entry)
       show(entry)
-      preview = nil -- chosen: what the next list goes back to
+      preview = nil -- chosen: what the next preview goes back to
       notify.info(string.format('Applied scheme: %s', entry.name))
     end,
     on_cancel = function()
