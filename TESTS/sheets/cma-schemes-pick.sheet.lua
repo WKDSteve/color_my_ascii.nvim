@@ -1,7 +1,7 @@
 -- Live check: `:ColorMyAscii schemes pick` in the real telescope.nvim: the selected scheme shows on the block while the
 -- picker is open, `<CR>` keeps it, closing the picker brings back the one from before. telescope.nvim and plenary.nvim
--- are no dependency: a reported skip where one is missing (CI), so no `feature`; `commands_spec.lua` has the same on a
--- stub.
+-- are no dependency: a reported skip where one is missing (CI), so no `feature`; `commands_spec.lua` has the same on the
+-- stand-in of lib.nvim.pick.
 return {
   id = 'cma.schemes-pick',
   title = ':ColorMyAscii schemes pick: preview on the block, choose, cancel',
@@ -23,7 +23,8 @@ return {
       _G.boot({ '```ascii', '┌──┐', '```' })
       _G.selected = function()
         local entry = require('telescope.actions.state').get_selected_entry()
-        return entry and entry.value
+        local row = entry and entry.value.index
+        return row and require('color_my_ascii.commands.schemes').get_scheme_names()[row]
       end]],
     },
     { hl = { row = 2, col = 1, cols = 4, group = 'Keyword' }, note = 'the box as it is without a scheme' },

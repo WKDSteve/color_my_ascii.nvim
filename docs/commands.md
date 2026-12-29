@@ -154,7 +154,7 @@ Full LSP inside fences (completion/hover/diagnostics) is not built.
 |---------|-------------|
 | `:ColorMyAscii schemes list` | List available color schemes |
 | `:ColorMyAscii schemes switch <name>` | Switch to a different scheme |
-| `:ColorMyAscii schemes pick` | Pick scheme with Telescope (live preview) |
+| `:ColorMyAscii schemes pick` | Pick scheme from a list (live preview) |
 
 ### Available Schemes
 

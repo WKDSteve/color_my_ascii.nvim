@@ -31,7 +31,7 @@ distinct from the separate buffer-local `:Fence` toolkit below.
 | `:ColorMyAscii hover` | Show a float with the applied highlight/group/keyword info for the character under the cursor (also copied to a register) |
 | `:ColorMyAscii schemes list` | List available color schemes |
 | `:ColorMyAscii schemes switch <name>` | Switch to a different color scheme |
-| `:ColorMyAscii schemes pick` | Pick color scheme with Telescope (live preview) |
+| `:ColorMyAscii schemes pick` | Pick color scheme from a list (live preview) |
 | `:ColorMyAscii inspect char <char>` | (debug mode only) inspect a character's groups/highlight |
 | `:ColorMyAscii inspect group <group>` | (debug mode only) inspect a group's characters |
 | `:ColorMyAscii inspect inline` | (debug mode only) inspect inline code on the current line |

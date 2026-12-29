@@ -44,8 +44,8 @@ at:
 
 A missing dependency stops the run with exit code 1 and lists all four places.
 
-Nothing else is required. `ui.nvim` and `telescope.nvim` are soft dependencies
-and are **not** checked out in CI — the specs that touch them substitute a stub
+Nothing else is required. `ui.nvim` is a soft dependency
+and is **not** checked out in CI — the specs that touch them substitute a stub
 or assert the "not installed" branch (see below).
 
 ## Lint gates
@@ -116,7 +116,7 @@ have been spawned, plus each branch of the completion callback:
 |---|---|---|
 | `:Fence run` → interpreter | `vim.system` (a field on `vim`, resolved at call time) | `commands_spec` |
 | `:Fence format` → formatter | `vim.system` | `commands_spec` |
-| `schemes pick` → telescope | `pcall(require, 'telescope')` fails, and a stub of the parts the picker uses | `commands_spec`, `bindings_spec` |
+| `schemes pick` → a list | the stand-in of lib.nvim (`require('lib.nvim.pick').testing.fake()`) | `commands_spec`, `bindings_spec` |
 | `integrations/menu` → `ui.contextmenu` | `package.loaded['ui.contextmenu']` replaced before the module is required | `health_menu_spec` |
 | treesitter block detection | `package.loaded['color_my_ascii.parser_ts']` replaced with an "unavailable" and a "raises" double | `parser_spec` |
 | treesitter syntax highlighting | the real, bundled `lua` grammar — gated on `vim.treesitter.language.add('lua')` | `highlighter_spec` |
@@ -201,7 +201,7 @@ below. What is *not* attempted anywhere, by design:
   including the argv and every callback branch; the interpreter and the
   formatter themselves are not run.
 - **telescope.nvim and markdown.nvim in CI.** Neither is a dependency nor a CI
-  checkout. `commands_spec` drives `schemes pick` on a stub; the sheets
+  checkout. `commands_spec` drives `schemes pick` on lib.nvim's stand-in; the sheets
   `cma-schemes-pick` and `cma-scoped-fence` use the real plugins and are a
   reported skip without them (`sheets/_plugins.lua` looks in `$<NAME>_DIR`,
   `.deps/`, beside the checkout and where lazy.nvim installs).
