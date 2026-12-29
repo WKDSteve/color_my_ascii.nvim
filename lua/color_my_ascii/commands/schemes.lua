@@ -135,6 +135,14 @@ end
 ---@field features string Its enabled features, in short.
 ---@field scheme table
 
+--- What a list has put on screen, nil: nothing. One for all lists: a list can be opened over another one, and not every
+--- engine tells the end of the one below.
+---@type { list: table, name: string, opts: table|nil }|nil
+local preview
+
+---@type { opts: table|nil, applied: table|nil, own_opts: table|nil }|nil what was in force before any preview
+local before
+
 --- Pick a scheme from a list: the one under the cursor shows while the list is open, `<CR>` keeps it, a dismissal
 --- brings back the one from before. The list is the user's choice in pickers.nvim, else Telescope, else lib.nvim's own.
 function M.pick_scheme()
@@ -161,19 +169,27 @@ function M.pick_scheme()
     entries[#entries + 1] = { name = name, features = table.concat(features, ' '), scheme = scheme }
   end
 
-  -- What cancelling goes back to: the options in force, and what the next switch builds on.
-  local before, before_applied, before_own = require('color_my_ascii.config').last_opts(), applied, own_opts
-  local previewed ---@type string|nil name of the scheme on screen, nil = still the one from before
+  -- What a dismissal goes back to: the options in force, and what the next switch builds on. Not the preview of another
+  -- list, unless somebody has set the options since.
+  local last = require('color_my_ascii.config').last_opts()
+  if not preview or preview.opts ~= last then
+    preview = nil
+    before = { opts = last, applied = applied, own_opts = own_opts }
+  end
+  local mine = {}
 
   --- Show a scheme. Skipped for the one already on screen (PERF-93): this is the plugin's most expensive operation end
   --- to end (full config merge, all lookup tables rebuilt, every managed buffer re-parsed).
   ---@param entry ColorMyAscii.SchemeEntry
   local function show(entry)
-    if entry.name ~= previewed then
-      previewed = entry.name
-      apply_scheme(entry.scheme, entry.name)
-      rehighlight()
+    if preview and preview.name == entry.name then
+      preview.list = mine
+      return
     end
+    preview = { list = mine, name = entry.name } -- first: a scheme that fails halfway is taken back, too
+    apply_scheme(entry.scheme, entry.name)
+    preview.opts = applied
+    rehighlight()
   end
 
   local list, reason = pick.list({
@@ -198,13 +214,15 @@ function M.pick_scheme()
     end,
     on_select = function(entry)
       show(entry)
+      preview = nil -- chosen: what the next list goes back to
       notify.info(string.format('Applied scheme: %s', entry.name))
     end,
     on_cancel = function()
-      if previewed then
-        previewed = nil
-        require('color_my_ascii').setup(before)
-        applied, own_opts = before_applied, before_own
+      -- what another list shows is that one's
+      if preview and preview.list == mine and before then
+        preview = nil
+        require('color_my_ascii').setup(before.opts)
+        applied, own_opts = before.applied, before.own_opts
         rehighlight()
       end
     end,
