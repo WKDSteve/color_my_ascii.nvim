@@ -297,6 +297,88 @@ return function(H)
     schemes.switch_scheme('default')
     eq(config.get().overrides['┌'], nil, 'after a cancelled preview a switch leaves nothing of the scheme before')
 
+    -- a list opened over the open one
+    schemes.switch_scheme('default')
+    local function over(first_over, answer)
+      schemes.switch_scheme('default')
+      schemes.pick_scheme()
+      local below = list()
+      fake:move(entry('nord'))
+      if first_over == 'before' then -- Telescope closes the one below while the next one opens
+        vim.schedule(below.on_cancel)
+      end
+      schemes.pick_scheme()
+      vim.wait(20)
+      fake:move(entry('matrix'))
+      if first_over == 'middle' then
+        below.on_cancel()
+        eq(config.last_opts().scheme, 'matrix', 'the end of the list below leaves the one above alone')
+      end
+      answer()
+      if first_over == 'after' then
+        eq(config.last_opts().scheme, 'default', 'the upper one takes its preview away')
+        below.on_cancel()
+      end
+      return config.last_opts().scheme
+    end
+    local function dismiss()
+      fake:cancel()
+    end
+    for _, when in ipairs({ 'before', 'middle', 'after' }) do
+      eq(over(when, dismiss), 'default', 'both dismissed, the lower one ' .. when .. ': the scheme from before')
+    end
+    schemes.switch_scheme('nord')
+    eq(config.get().overrides['╔'], nil, 'and the next switch builds on the own options')
+    H.capture_notify(function()
+      schemes.switch_scheme('default')
+      schemes.pick_scheme()
+      local below = list()
+      fake:move(entry('nord'))
+      schemes.pick_scheme()
+      fake:move(entry('matrix'))
+      fake:pick(entry('matrix'))
+      below.on_cancel()
+    end)
+    eq(config.last_opts().scheme, 'matrix', 'a choice stays when the list below is dismissed later')
+    schemes.pick_scheme()
+    fake:move(entry('nord'))
+    fake:cancel()
+    eq(config.last_opts().scheme, 'matrix', 'and is what the next list goes back to')
+    schemes.switch_scheme('default')
+    schemes.pick_scheme()
+    fake:move(entry('nord'))
+    schemes.pick_scheme() -- fzf-lua: the list below is gone without a word
+    fake:move(entry('matrix'))
+    fake:cancel()
+    eq(config.last_opts().scheme, 'default', 'the lower one never told its end: the scheme from before all the same')
+    schemes.pick_scheme()
+    fake:move(entry('nord'))
+    local below = list()
+    schemes.pick_scheme() -- snacks: the upper one never shows
+    below.on_cancel()
+    eq(config.last_opts().scheme, 'default', 'the upper one never showed a row: the same')
+    schemes.pick_scheme()
+    fake:move(entry('nord'))
+    schemes.switch_scheme('matrix')
+    schemes.pick_scheme()
+    fake:move(entry('nord'))
+    fake:cancel()
+    eq(config.last_opts().scheme, 'matrix', 'a list that never told its end does not count')
+
+    schemes.switch_scheme('default')
+    schemes.pick_scheme()
+    local setup = plugin.setup
+    plugin.setup = function(opts)
+      setup(opts)
+      error('half a scheme')
+    end
+    H.capture_notify(function()
+      fake:move(entry('nord'))
+    end)
+    plugin.setup = setup
+    fake:cancel()
+    eq(config.last_opts().scheme, 'default', 'a scheme that fails is taken back, too')
+
     -- pickers.nvim's engine first, then Telescope, then the list of lib.nvim
     fake:engines({ telescope = 'not installed', kit = 'not today' })
     seen = H.capture_notify(function()
