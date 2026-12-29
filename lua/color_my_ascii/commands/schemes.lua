@@ -87,7 +87,7 @@ function M.list_schemes()
 
   lines[#lines + 1] = ''
   lines[#lines + 1] = 'Usage: :ColorMyAscii schemes switch <name>'
-  lines[#lines + 1] = '   or: :ColorMyAscii schemes pick (Telescope)'
+  lines[#lines + 1] = '   or: :ColorMyAscii schemes pick'
 
   notify.info(table.concat(lines, '\n'))
 end
@@ -130,22 +130,17 @@ function M.switch_scheme(name)
   notify.info(string.format('Switched to scheme: %s', name))
 end
 
---- Telescope picker for schemes
-function M.telescope_picker()
-  local has_telescope, _ = pcall(require, 'telescope')
+---@class ColorMyAscii.SchemeEntry
+---@field name string
+---@field features string Its enabled features, in short.
+---@field scheme table
 
-  if not has_telescope then
-    notify.error('Telescope not installed')
-    return
-  end
+--- Pick a scheme from a list: the one under the cursor shows while the list is open, `<CR>` keeps it, a dismissal
+--- brings back the one from before. The list is the user's choice in pickers.nvim, else Telescope, else lib.nvim's own.
+function M.pick_scheme()
+  local pick = require('lib.nvim.pick')
 
-  local pickers = require('telescope.pickers')
-  local finders = require('telescope.finders')
-  local conf = require('telescope.config').values
-  local actions = require('telescope.actions')
-
-  -- Build entries
-  local entries = {}
+  local entries = {} ---@type ColorMyAscii.SchemeEntry[]
   for _, name in ipairs(SCHEME_NAMES) do
     local scheme = require('color_my_ascii.schemes.' .. name)
 
@@ -163,84 +158,59 @@ function M.telescope_picker()
       features[#features + 1] = 'in'
     end
 
-    entries[#entries + 1] = {
-      value = name,
-      display = string.format('%-10s  %s', name, table.concat(features, ' ')),
-      ordinal = name,
-      scheme = scheme,
-    }
+    entries[#entries + 1] = { name = name, features = table.concat(features, ' '), scheme = scheme }
   end
 
   -- What cancelling goes back to: the options in force, and what the next switch builds on.
   local before, before_applied, before_own = require('color_my_ascii.config').last_opts(), applied, own_opts
   local previewed ---@type string|nil name of the scheme on screen, nil = still the one from before
-  local chosen = false
 
-  local picker
-
-  --- Show the selected scheme. Skipped for the one already on screen (PERF-93): this is the plugin's most
-  --- expensive operation end to end (full config merge, all lookup tables rebuilt, every managed buffer
-  --- re-parsed), and Telescope sets the same selection again and again while it filters.
-  ---@return string|nil name
-  local function preview_scheme()
-    -- The picker's own selection, nil until its list is there: get_selected_entry() is one global for all pickers
-    -- and still names the entry of the last one until then.
-    local selection = picker:get_selection()
-    if not selection then
-      return nil
-    end
-    if selection.value ~= previewed then
-      previewed = selection.value
-      apply_scheme(selection.scheme, selection.value)
+  --- Show a scheme. Skipped for the one already on screen (PERF-93): this is the plugin's most expensive operation end
+  --- to end (full config merge, all lookup tables rebuilt, every managed buffer re-parsed).
+  ---@param entry ColorMyAscii.SchemeEntry
+  local function show(entry)
+    if entry.name ~= previewed then
+      previewed = entry.name
+      apply_scheme(entry.scheme, entry.name)
       rehighlight()
     end
-    return selection.value
   end
 
-  picker = pickers.new({}, {
-    prompt_title = 'Color Schemes',
-    finder = finders.new_table({
-      results = entries,
-      entry_maker = function(entry)
-        return entry
-      end,
-    }),
-    sorter = conf.generic_sorter({}),
-    attach_mappings = function(prompt_bufnr, _)
-      -- Apply on select
-      actions.select_default:replace(function()
-        local name = preview_scheme()
-        chosen = name ~= nil
-        actions.close(prompt_bufnr)
-        if name then
-          notify.info(string.format('Applied scheme: %s', name))
-        end
-      end)
-
-      return true
+  local list, reason = pick.list({
+    engine = pick.auto({ 'telescope', 'kit' }),
+    title = 'Color Schemes',
+    items = entries,
+    marks = false,
+    key = function(entry)
+      return entry.name
+    end,
+    text = function(entry)
+      return entry.name
+    end,
+    format = function(entry)
+      return string.format('%-10s  %s', entry.name, entry.features)
+    end,
+    on_move = show,
+    on_select = function(entry)
+      show(entry)
+      notify.info(string.format('Applied scheme: %s', entry.name))
+    end,
+    on_cancel = function()
+      if previewed then
+        previewed = nil
+        require('color_my_ascii').setup(before)
+        applied, own_opts = before_applied, before_own
+        rehighlight()
+      end
     end,
   })
-
-  -- Telescope has no event for "the selection moved": its highlight moves while the cursor stays in the prompt, so
-  -- no CursorMoved comes. Its own colorscheme picker wraps the same two functions for the preview and the way back.
-  local set_selection = picker.set_selection
-  function picker:set_selection(row)
-    set_selection(self, row)
-    preview_scheme()
+  if not list then
+    notify.error('The list of schemes did not open: ' .. tostring(reason))
   end
-
-  local close_windows = picker.close_windows
-  function picker.close_windows(status)
-    close_windows(status)
-    if previewed and not chosen then
-      previewed = nil
-      require('color_my_ascii').setup(before)
-      applied, own_opts = before_applied, before_own
-      rehighlight()
-    end
-  end
-
-  picker:find()
 end
+
+--- The name `pick_scheme` had while it was for Telescope only.
+---@deprecated
+M.telescope_picker = M.pick_scheme
 
 return M

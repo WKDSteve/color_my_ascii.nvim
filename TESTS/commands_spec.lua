@@ -240,98 +240,66 @@ return function(H)
 
   config.setup({})
 
-  -- The picker, on a telescope that only knows what the plugin takes from it: Telescope moves its selection without
-  -- moving a cursor (no CursorMoved), and closes through `picker.close_windows`. The real one is in the sheet
-  -- cma.schemes-pick.
+  -- The picker, on the stand-in of lib.nvim.pick. The real list is in the sheet cma.schemes-pick.
   do
-    local entries, selected, on_enter
-    local picker
-    local stubs = {
-      ['telescope'] = {},
-      ['telescope.config'] = { values = { generic_sorter = function() end } },
-      ['telescope.finders'] = {
-        new_table = function(spec)
-          entries = spec.results
-        end,
-      },
-      ['telescope.actions'] = {
-        select_default = {
-          replace = function(_, fn)
-            on_enter = fn
-          end,
-        },
-        close = function()
-          picker.close_windows({})
-        end,
-      },
-      ['telescope.actions.state'] = {
-        -- one global for all pickers: the entry of the last one, still there before this list is
-        get_selected_entry = function()
-          return { value = 'last picker', scheme = {} }
-        end,
-      },
-      ['telescope.pickers'] = {
-        new = function(_, opts)
-          picker = {
-            set_selection = function(_, row)
-              selected = entries[row]
-            end,
-            get_selection = function()
-              return selected
-            end,
-            close_windows = function() end,
-            find = function()
-              opts.attach_mappings(0)
-            end,
-          }
-          return picker
-        end,
-      },
-    }
-    local function row_of(name)
-      for i, entry in ipairs(entries) do
-        if entry.value == name then
-          return i
+    local fake = require('lib.nvim.pick').testing.fake()
+    local function list()
+      return fake.calls[#fake.calls].opts
+    end
+    local function entry(name)
+      for _, item in ipairs(list().items) do
+        if item.name == name then
+          return item
         end
       end
     end
 
-    H.with_modules(stubs, function()
-      local plugin = require('color_my_ascii')
-      plugin.setup({ scheme = 'default', comment_ascii = { enable = true } })
+    local plugin = require('color_my_ascii')
+    plugin.setup({ scheme = 'default', comment_ascii = { enable = true } })
 
-      schemes.telescope_picker()
-      picker:set_selection(row_of('nord'))
-      eq(config.last_opts().scheme, 'nord', 'the selected scheme shows while the picker is open')
-      picker:set_selection(row_of('matrix'))
-      eq(config.last_opts().scheme, 'matrix', 'and follows the selection')
-      picker.close_windows({})
-      eq(config.last_opts().scheme, 'default', 'closing without a choice brings back the scheme from before')
+    schemes.pick_scheme()
+    eq(#list().items, #names, 'the list has every scheme')
+    eq(list().text(entry('nord')), 'nord', 'found by its name')
+    ok(list().format(entry('nord')):find('^nord%s'), 'which is what a row begins with')
+    fake:move(entry('nord'))
+    eq(config.last_opts().scheme, 'nord', 'the selected scheme shows while the picker is open')
+    fake:move(entry('matrix'))
+    eq(config.last_opts().scheme, 'matrix', 'and follows the selection')
+    fake:cancel()
+    eq(config.last_opts().scheme, 'default', 'closing without a choice brings back the scheme from before')
 
-      seen = H.capture_notify(function()
-        schemes.telescope_picker()
-        picker:set_selection(row_of('nord'))
-        on_enter()
-      end)
-      eq(config.last_opts().scheme, 'nord', 'the chosen scheme is applied')
-      eq(config.get().comment_ascii.enable, true, "on top of the user's own options")
-      ok(H.notified(seen, 'Applied scheme: nord'), 'and named')
-
-      -- <CR> before the list is there: nothing is selected yet
-      selected = nil
-      seen = H.capture_notify(function()
-        schemes.telescope_picker()
-        on_enter()
-      end)
-      eq(config.last_opts().scheme, 'nord', 'an early <CR> changes nothing')
-      ok(not H.notified(seen, 'Applied scheme'), 'and claims nothing')
-
-      schemes.telescope_picker()
-      picker:set_selection(row_of('matrix'))
-      picker.close_windows({})
-      schemes.switch_scheme('default')
-      eq(config.get().overrides['┌'], nil, 'after a cancelled preview a switch leaves nothing of the scheme before')
+    seen = H.capture_notify(function()
+      schemes.pick_scheme()
+      fake:move(entry('nord'))
+      fake:pick(entry('nord'))
     end)
+    eq(config.last_opts().scheme, 'nord', 'the chosen scheme is applied')
+    eq(config.get().comment_ascii.enable, true, "on top of the user's own options")
+    ok(H.notified(seen, 'Applied scheme: nord'), 'and named')
+
+    schemes.pick_scheme()
+    fake:pick(entry('matrix'))
+    eq(config.last_opts().scheme, 'matrix', 'a list that does not follow the cursor still applies the choice')
+
+    local kept = config.last_opts()
+    schemes.pick_scheme()
+    fake:cancel()
+    eq(config.last_opts(), kept, 'dismissed before a row was there: nothing changes')
+
+    schemes.pick_scheme()
+    fake:move(entry('nord'))
+    fake:cancel()
+    schemes.switch_scheme('default')
+    eq(config.get().overrides['┌'], nil, 'after a cancelled preview a switch leaves nothing of the scheme before')
+
+    -- pickers.nvim's engine first, then Telescope, then the list of lib.nvim
+    fake:engines({ telescope = 'not installed', kit = 'not today' })
+    seen = H.capture_notify(function()
+      schemes.pick_scheme()
+    end)
+    ok(H.notified(seen, 'did not open'), 'no list: said, not silent')
+    ok(H.notified(seen, 'telescope: not installed'), 'and why')
+    fake:restore()
     config.setup({})
   end
 

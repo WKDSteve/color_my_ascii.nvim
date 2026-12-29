@@ -68,12 +68,11 @@ return function(H)
   -- surfaces as a command error, so these report `false` here while being an
   -- ordinary red message interactively. What is pinned is the message.
   ok(not run('ColorMyAscii schemes switch nosuchscheme'), 'an unknown scheme name is refused')
-  -- telescope is neither a dependency nor a CI checkout.
-  ok(not run('ColorMyAscii schemes pick'), 'schemes pick says telescope is missing')
-  local picker_seen = H.capture_notify(function()
-    require('color_my_ascii.commands.schemes').telescope_picker()
-  end)
-  ok(H.notified(picker_seen, 'Telescope not installed'), 'and the message names telescope')
+  local fake = require('lib.nvim.pick').testing.fake()
+  ok(run('ColorMyAscii schemes pick'), 'schemes pick')
+  eq(fake.calls[1] and fake.calls[1].opts.title, 'Color Schemes', 'opens the list of schemes')
+  fake:cancel()
+  fake:restore()
 
   -- `ensure-blank-lines` edits the buffer, so it runs on its own fixture.
   local fmt_buf = H.scratch('markdown', { 'before', '```ascii', 'x', '```', 'after' })

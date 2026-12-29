@@ -30,7 +30,7 @@ A loaded scheme is a plain Lua table — modify fields on it (or
 customize or build a variant without writing a new scheme file.
 
 - **Module:** `schemes/*.lua`
-- **Usercmds:** `:ColorMyAscii schemes list` / `switch <name>` / `pick` (Telescope live preview) — [../BINDINGS.md#user-commands](../BINDINGS.md#user-commands)
+- **Usercmds:** `:ColorMyAscii schemes list` / `switch <name>` / `pick` (a list with live preview) — [../BINDINGS.md#user-commands](../BINDINGS.md#user-commands)
 
 ## Creating a custom scheme
 

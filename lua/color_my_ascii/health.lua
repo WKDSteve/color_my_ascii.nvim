@@ -278,12 +278,15 @@ function M.check()
     health.error('lib.nvim not found - :ColorMyAscii will fail to load', { 'Install "WKDSteve/lib.nvim"' })
   end
 
-  -- telescope.nvim is optional: only the scheme picker (:ColorMyAscii schemes) uses it.
-  if check_module('telescope') then
-    health.ok('telescope found - the interactive scheme picker is available')
-  else
-    health.info(
-      'telescope not installed - the interactive scheme picker is unavailable (schemes can still be set by name)'
+  -- The scheme picker (:ColorMyAscii schemes pick) is a list of lib.nvim.pick: whoever answers it, the scheme under the
+  -- cursor shows only with `on_move`.
+  local pick_ok, pick = pcall(require, 'lib.nvim.pick')
+  if pick_ok and pick.available('on_move') then
+    health.ok('the interactive scheme picker is available, with a live preview')
+  elseif pick_ok then
+    health.warn(
+      'the interactive scheme picker has no live preview: this lib.nvim or pickers.nvim does not say where the cursor is',
+      { 'Update "WKDSteve/lib.nvim" and, if installed, "WKDSteve/pickers.nvim"' }
     )
   end
 

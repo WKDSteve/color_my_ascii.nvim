@@ -30,6 +30,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 - The options `debug_verbose` and `default_hl`, which did nothing. A configuration or scheme that still sets one is accepted without a warning.
 
+### Changed
+
+- **`:ColorMyAscii schemes pick` no longer needs Telescope.** The list is the engine set in pickers.nvim, else Telescope, else lib.nvim's own; the live preview is the same in each. Needs a lib.nvim (and pickers.nvim) with `on_move`. `commands.schemes.telescope_picker()` is now `pick_scheme()`; the old name still works.
+
 ### Fixed
 - `:Fence unwrap`: a fence behind a list marker (`` - ```sh ``) keeps the marker; it was deleted with the fence line.
 - `:Fence lang`: only the language word is replaced; attributes behind it (`title="x"`, `{1,3}`) were deleted. A fence behind a list marker or in a quote can be changed, too.

@@ -57,7 +57,8 @@ Features:~
     the commands, keymaps, autocommands and notifications are built on it,
     and every module requires it at the top level
   • Markdown files (filetype=markdown)
-  • Optional: telescope.nvim for the scheme picker
+  • Optional: pickers.nvim or telescope.nvim for the list of the scheme
+    picker (without them it is lib.nvim's own)
   • Optional: nvim-treesitter with the "markdown" parser (and a parser for
     the relevant language) for treesitter integration
 
@@ -966,18 +967,16 @@ Scheme Management~                              *color_my_ascii-scheme-commands*
 <
 
 :ColorMyAscii schemes pick                      *:ColorMyAscii-schemes-pick*
-    Open Telescope picker for interactive scheme selection.
+    Pick a scheme from a list: the engine set in pickers.nvim, else Telescope,
+    else the list of lib.nvim.
     Features live preview - scheme applies as you navigate.
     Press <CR> to confirm selection.
 
-    Requires:~
-      • telescope.nvim installed
-
-    Keybindings in picker:~
-      • ↓/↑ or <C-n>/<C-p> (j/k in normal mode) - Navigate (live preview)
+    Keybindings in the list (its engine may have more):~
+      • ↓/↑ or <C-n>/<C-p> - Navigate (live preview)
       • <CR>        - Apply selected scheme
-      • <C-c>, or <Esc> in normal mode - Cancel and restore the previous
-                      scheme
+      • <Esc>       - Cancel and restore the previous scheme (in Telescope
+                      from normal mode, or <C-c>)
 
 See |color_my_ascii-schemes| for the full list of available schemes.
 
@@ -1102,7 +1101,7 @@ Via command:
     :ColorMyAscii schemes switch nord
 <
 
-Via Telescope (with live preview):
+Via a list (with live preview):
 >vim
     :ColorMyAscii schemes pick
 <
@@ -1429,19 +1428,12 @@ Or use built-in highlight groups for automatic adaptation:
     })
 <
 
-Telescope scheme picker not working~
+Scheme picker without a live preview~
 
-1. Check if Telescope is installed:
+The list needs a lib.nvim, and a pickers.nvim if that is installed, that say
+where the cursor is. Update both; the health check names it:
 >vim
-    :echo luaeval('pcall(require, "telescope")')
-<
-
-2. Install Telescope:
->lua
-    {
-      'nvim-telescope/telescope.nvim',
-      dependencies = { 'nvim-lua/plenary.nvim' }
-    }
+    :checkhealth color_my_ascii
 <
 
 Scheme not applying~

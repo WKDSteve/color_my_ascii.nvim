@@ -120,9 +120,9 @@ function M.enable()
     },
     {
       path = { 'schemes', 'pick' },
-      desc = 'Pick a color scheme with Telescope',
+      desc = 'Pick a color scheme from a list (live preview)',
       run = function()
-        schemes.telescope_picker()
+        schemes.pick_scheme()
       end,
     },
   }
