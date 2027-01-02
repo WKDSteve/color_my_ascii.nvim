@@ -137,7 +137,7 @@ end
 
 --- What a list has put on screen, nil: nothing. One for all lists: a list can be opened over another one, and not every
 --- engine tells the end of the one below.
----@type { list: table, name: string, opts: table }|nil
+---@type { list: table, name: string, opts: table|nil }|nil
 local preview
 
 ---@type { opts: table|nil, applied: table|nil, own_opts: table|nil }|nil what was in force before any preview

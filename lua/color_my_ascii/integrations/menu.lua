@@ -71,7 +71,7 @@ end
 --- isn't installed, or the buffer isn't markdown, so a host can safely
 --- `vim.list_extend` it unconditionally.
 ---@param bufnr? integer defaults to the current buffer
----@return Ui.ContextMenu.Item[]
+---@return table[] items ui.nvim `Ui.ContextMenu.Item`s
 function M.items(bufnr)
   local contextmenu = get_contextmenu()
   if not contextmenu then
@@ -151,7 +151,7 @@ end
 --- instead of inline entries. Returns nil when there is nothing to show.
 ---@param label? string submenu label (default "Color My ASCII")
 ---@param bufnr? integer
----@return Ui.ContextMenu.Item|nil
+---@return table|nil item a ui.nvim `Ui.ContextMenu.Item`
 function M.submenu(label, bufnr)
   local contextmenu = get_contextmenu()
   if not contextmenu then

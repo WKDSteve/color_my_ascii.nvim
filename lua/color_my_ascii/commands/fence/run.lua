@@ -111,7 +111,8 @@ local function show_output(win, buf, lang, res)
   vim.bo[b].swapfile = false
   vim.b[b].color_my_ascii_fence_output = true
   api.nvim_buf_set_lines(b, 0, -1, false, lines)
-  api.nvim_win_set_height(shown, math.min(#lines + 1, 15))
+  -- not `nvim_win_set_height` (deprecated in 0.13), and `nvim_win_resize` is 0.13 only
+  api.nvim_win_set_config(shown, { height = math.min(#lines + 1, 15) })
 end
 
 --- `:Fence run` entry point.

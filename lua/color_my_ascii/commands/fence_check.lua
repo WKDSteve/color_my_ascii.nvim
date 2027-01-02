@@ -44,6 +44,7 @@ function M.check_current_buffer()
   local problems = {}
 
   local function report_unclosed()
+    ---@cast open_fence -?
     problems[#problems + 1] = string.format(
       'Line %d: opening fence %s%s without matching closing fence',
       open_fence.line,
@@ -63,6 +64,7 @@ function M.check_current_buffer()
 
     -- A fence may stand in a quote or behind a list marker; inside a block only the block's own quote counts.
     local text = line
+    ---@cast open_fence -? -- set whenever `in_block`, and read only then
     if not in_block or open_fence.quoted then
       text = text:gsub('^[%s>]*', '')
     end
@@ -81,11 +83,13 @@ function M.check_current_buffer()
     end
 
     -- Inside a block, a fence of the other character is content.
+    ---@cast open_fence -?
     if fence and in_block and fence:sub(1, 1) ~= open_fence.fence:sub(1, 1) then
       fence = nil
     end
 
     if fence then
+      ---@cast open_fence -?
       -- Normalize language (trim whitespace)
       lang = vim.trim(lang or '')
 

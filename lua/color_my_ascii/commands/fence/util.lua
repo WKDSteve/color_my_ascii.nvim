@@ -130,6 +130,7 @@ function M.set_code(bufnr, first, last, lines, prefix)
     local from, to = line:find(char:rep(3) .. '+')
     if from and to - from + 1 < need then
       -- Only the added characters: whole lines would move the anchors of `:Fence open`.
+      to = to --[[@as integer]] -- `find` gives both ends or neither
       api.nvim_buf_set_text(bufnr, row, to, row, to, { char:rep(need - (to - from + 1)) })
     end
   end
