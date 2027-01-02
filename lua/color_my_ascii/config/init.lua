@@ -234,11 +234,11 @@ end
 --- so re-globbing and re-requiring every file on a second setup() call (e.g.
 --- plugin/color_my_ascii.lua's eager call, followed by the user's own
 --- config = function() ... setup(opts) end) would just repeat the same result.
----@type { groups: table<string, ColorMyAscii.KeywordGroup>, group_errors: string[], languages: table<string, ColorMyAscii.CharGroup>, language_errors: string[] }|nil
+---@type { groups: table<string, ColorMyAscii.CharGroup>, group_errors: string[], languages: table<string, ColorMyAscii.KeywordGroup>, language_errors: string[] }|nil
 local _bundled_defs = nil
 
 ---@internal
----@return { groups: table<string, ColorMyAscii.KeywordGroup>, group_errors: string[], languages: table<string, ColorMyAscii.CharGroup>, language_errors: string[] }
+---@return { groups: table<string, ColorMyAscii.CharGroup>, group_errors: string[], languages: table<string, ColorMyAscii.KeywordGroup>, language_errors: string[] }
 local function bundled_defs()
   if not _bundled_defs then
     local loaded_groups, group_errors = load_groups()
@@ -684,11 +684,11 @@ function M.setup(opts)
   if type(opts) == 'table' and opts.scheme ~= nil then
     user_opts = vim.tbl_extend('force', {}, opts)
     user_opts.scheme = nil
-    local loaded, err = require('color_my_ascii.scheme_loader').load_scheme(opts.scheme)
+    local loaded, err = require('color_my_ascii.scheme_loader').load_scheme(opts.scheme --[[@as string]])
     if loaded then
       scheme_config = loaded
     else
-      notify.error(err)
+      notify.error(err --[[@as string]])
     end
   end
   -- A layer is stored before the config is rebuilt from it, so a failure in
