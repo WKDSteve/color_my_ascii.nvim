@@ -379,6 +379,17 @@ return function(H)
 
     schemes.switch_scheme('default')
     schemes.pick_scheme()
+    fake:move(entry('nord'))
+    schemes.switch_scheme('matrix')
+    fake:cancel()
+    eq(config.last_opts().scheme, 'matrix', 'a scheme set while the list is open stays when the list is dismissed')
+    schemes.pick_scheme()
+    fake:move(entry('nord'))
+    fake:cancel()
+    eq(config.last_opts().scheme, 'matrix', 'and is what the next list goes back to')
+
+    schemes.switch_scheme('default')
+    schemes.pick_scheme()
     local setup = plugin.setup
     plugin.setup = function(opts)
       setup(opts)

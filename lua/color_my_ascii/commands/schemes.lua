@@ -224,7 +224,11 @@ function M.pick_scheme()
     on_cancel = function()
       -- what another list shows is that one's
       if preview and preview.list == mine and before then
+        local shown = preview.opts
         preview = nil
+        if config.last_opts() ~= shown then
+          return -- set since, by a command or a `setup()`: that stays
+        end
         require('color_my_ascii').setup(before.opts)
         applied, own_opts = before.applied, before.own_opts
         rehighlight()
